@@ -32,34 +32,19 @@ const CategoryPage = () => {
 
   const fetchRecipes = async () => {
     try {
-      // Convert URL parameter to match database enum values
-      let dbCategory: RecipeCategory;
-      switch (category) {
-        case "vegetarian":
-          dbCategory = "vegetarian";
-          break;
-        case "non-vegetarian":
-          dbCategory = "non_vegetarian";
-          break;
-        case "beverages":
-          dbCategory = "beverages";
-          break;
-        case "desserts":
-          dbCategory = "desserts";
-          break;
-        case "snacks":
-          dbCategory = "snacks";
-          break;
-        default:
-          throw new Error("Invalid category");
+      if (!category) {
+        throw new Error("Category parameter is missing");
       }
 
+      // The URL parameter already matches the database enum values
       const { data, error } = await supabase
         .from("recipes")
         .select("*")
-        .eq("category", dbCategory);
+        .eq("category", category);
 
       if (error) throw error;
+      
+      console.log("Fetched recipes:", data); // Debug log
       setRecipes(data || []);
     } catch (error) {
       console.error("Error fetching recipes:", error);
@@ -118,37 +103,45 @@ const CategoryPage = () => {
       <div className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-8 capitalize">
-            {category?.replace("-", " ")} Recipes
+            {category?.replace("_", " ")} Recipes
           </h1>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {recipes.map((recipe) => (
-              <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <img
-                  src={recipe.image_url}
-                  alt={recipe.title}
-                  className="h-48 w-full object-cover"
-                />
-                <CardHeader>
-                  <CardTitle>{recipe.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-500 mb-4">{recipe.description}</p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-500">
-                      Cooking time: {recipe.cooking_time} mins
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => saveRecipe(recipe.id)}
-                    >
-                      <Heart className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {recipes.length === 0 ? (
+            <div className="text-center text-gray-500">
+              No recipes found for this category.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {recipes.map((recipe) => (
+                <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  {recipe.image_url && (
+                    <img
+                      src={recipe.image_url}
+                      alt={recipe.title}
+                      className="h-48 w-full object-cover"
+                    />
+                  )}
+                  <CardHeader>
+                    <CardTitle>{recipe.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-500 mb-4">{recipe.description}</p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-500">
+                        Cooking time: {recipe.cooking_time} mins
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => saveRecipe(recipe.id)}
+                      >
+                        <Heart className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
