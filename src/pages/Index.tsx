@@ -9,7 +9,7 @@ const Index = () => {
 
   const categories = [
     { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", path: "/category/vegetarian" },
-    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", path: "/category/non-vegetarian" },
+    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", path: "/category/non_vegetarian" },
     { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", path: "/category/beverages" },
     { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", path: "/category/desserts" },
     { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", path: "/category/snacks" },
