@@ -13,7 +13,7 @@ interface Recipe {
   description: string;
   cooking_time: number;
   image_url: string;
-  category: string;
+  category: "vegetarian" | "non_vegetarian" | "beverages" | "desserts" | "snacks";
 }
 
 const CategoryPage = () => {
@@ -27,10 +27,32 @@ const CategoryPage = () => {
 
   const fetchRecipes = async () => {
     try {
+      // Convert URL parameter to match database enum values
+      let dbCategory;
+      switch (category) {
+        case "vegetarian":
+          dbCategory = "vegetarian";
+          break;
+        case "non-vegetarian":
+          dbCategory = "non_vegetarian";
+          break;
+        case "beverages":
+          dbCategory = "beverages";
+          break;
+        case "desserts":
+          dbCategory = "desserts";
+          break;
+        case "snacks":
+          dbCategory = "snacks";
+          break;
+        default:
+          throw new Error("Invalid category");
+      }
+
       const { data, error } = await supabase
         .from("recipes")
         .select("*")
-        .eq("category", category?.toLowerCase().replace("-", "_"));
+        .eq("category", dbCategory);
 
       if (error) throw error;
       setRecipes(data || []);
