@@ -2,28 +2,37 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
 
   const categories = [
-    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100" },
-    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100" },
-    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100" },
-    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100" },
-    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100" },
+    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", path: "/category/vegetarian" },
+    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", path: "/category/non-vegetarian" },
+    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", path: "/category/beverages" },
+    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", path: "/category/desserts" },
+    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", path: "/category/snacks" },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1543353071-087092ec393a?w=1000&auto=format')] bg-fixed bg-cover">
       {/* Navigation Bar */}
-      <nav className="bg-white shadow-sm">
+      <nav className="bg-white/95 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div className="flex items-center">
               <ChefHat className="w-8 h-8 text-orange-500" />
               <span className="ml-2 text-2xl font-semibold text-gray-900">Cook Book</span>
+            </div>
+            <div className="hidden md:flex space-x-8">
+              <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
+              <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
+              <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
+              <Button variant="ghost" onClick={() => navigate("/saved-recipes")}>
+                <Heart className="w-4 h-4 mr-2" />
+                Saved Recipes
+              </Button>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" onClick={() => navigate("/auth")}>
@@ -36,14 +45,14 @@ const Index = () => {
       </nav>
 
       {/* Hero Section */}
-      <div className="bg-gradient-to-b from-orange-50 to-white">
+      <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-gray-900 sm:text-5xl md:text-6xl">
+            <h1 className="text-4xl font-bold text-white sm:text-5xl md:text-6xl">
               Food & Beverages
-              <span className="block text-orange-500">Recipe Collection</span>
+              <span className="block text-orange-400">Recipe Collection</span>
             </h1>
-            <p className="mt-3 max-w-md mx-auto text-base text-gray-500 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
+            <p className="mt-3 max-w-md mx-auto text-base text-gray-100 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
               Discover delicious recipes from around the world. Save your favorites and create your own collection.
             </p>
           </div>
@@ -52,10 +61,14 @@ const Index = () => {
 
       {/* Categories Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Browse Categories</h2>
+        <h2 className="text-3xl font-bold text-white mb-8 text-center">Browse Categories</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
-            <Card key={category.name} className="hover:shadow-lg transition-shadow cursor-pointer">
+            <Card 
+              key={category.name} 
+              className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
+              onClick={() => navigate(category.path)}
+            >
               <CardContent className="p-6">
                 <div className={`${category.color} p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4`}>
                   {category.icon}
@@ -71,31 +84,31 @@ const Index = () => {
       </div>
 
       {/* Features Section */}
-      <div className="bg-gray-100">
+      <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-8">Why Choose Our Cookbook?</h2>
+            <h2 className="text-3xl font-bold text-white mb-8">Why Choose Our Cookbook?</h2>
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
               <div>
                 <div className="flex items-center justify-center">
-                  <ChefHat className="w-12 h-12 text-orange-500" />
+                  <ChefHat className="w-12 h-12 text-orange-400" />
                 </div>
-                <h3 className="mt-4 text-xl font-semibold">Expert Recipes</h3>
-                <p className="mt-2 text-gray-500">Curated by professional chefs</p>
+                <h3 className="mt-4 text-xl font-semibold text-white">Expert Recipes</h3>
+                <p className="mt-2 text-gray-200">Curated by professional chefs</p>
               </div>
               <div>
                 <div className="flex items-center justify-center">
-                  <UtensilsCrossed className="w-12 h-12 text-orange-500" />
+                  <UtensilsCrossed className="w-12 h-12 text-orange-400" />
                 </div>
-                <h3 className="mt-4 text-xl font-semibold">Easy to Follow</h3>
-                <p className="mt-2 text-gray-500">Step by step instructions</p>
+                <h3 className="mt-4 text-xl font-semibold text-white">Easy to Follow</h3>
+                <p className="mt-2 text-gray-200">Step by step instructions</p>
               </div>
               <div>
                 <div className="flex items-center justify-center">
-                  <Coffee className="w-12 h-12 text-orange-500" />
+                  <Coffee className="w-12 h-12 text-orange-400" />
                 </div>
-                <h3 className="mt-4 text-xl font-semibold">Save Favorites</h3>
-                <p className="mt-2 text-gray-500">Create your personal collection</p>
+                <h3 className="mt-4 text-xl font-semibold text-white">Save Favorites</h3>
+                <p className="mt-2 text-gray-200">Create your personal collection</p>
               </div>
             </div>
           </div>

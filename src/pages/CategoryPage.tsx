@@ -1,0 +1,112 @@
+
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Heart } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface Recipe {
+  id: string;
+  title: string;
+  description: string;
+  cooking_time: number;
+  image_url: string;
+  category: string;
+}
+
+const CategoryPage = () => {
+  const { category } = useParams();
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchRecipes();
+  }, [category]);
+
+  const fetchRecipes = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("recipes")
+        .select("*")
+        .eq("category", category?.toLowerCase().replace("-", "_"));
+
+      if (error) throw error;
+      setRecipes(data || []);
+    } catch (error) {
+      console.error("Error fetching recipes:", error);
+      toast.error("Failed to load recipes");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveRecipe = async (recipeId: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (!session) {
+      toast.error("Please login to save recipes");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("saved_recipes")
+        .insert([
+          { recipe_id: recipeId, user_id: session.user.id }
+        ]);
+
+      if (error) throw error;
+      toast.success("Recipe saved successfully!");
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      toast.error("Failed to save recipe");
+    }
+  };
+
+  if (loading) {
+    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8 capitalize">
+          {category?.replace("-", " ")} Recipes
+        </h1>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {recipes.map((recipe) => (
+            <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+              <img
+                src={recipe.image_url}
+                alt={recipe.title}
+                className="h-48 w-full object-cover"
+              />
+              <CardHeader>
+                <CardTitle>{recipe.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-500 mb-4">{recipe.description}</p>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-500">
+                    Cooking time: {recipe.cooking_time} mins
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => saveRecipe(recipe.id)}
+                  >
+                    <Heart className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CategoryPage;
