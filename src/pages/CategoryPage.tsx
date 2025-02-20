@@ -1,11 +1,13 @@
 
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart } from "lucide-react";
+import { Heart, ChefHat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+type RecipeCategory = "vegetarian" | "non_vegetarian" | "beverages" | "desserts" | "snacks";
 
 interface Recipe {
   id: string;
@@ -13,11 +15,14 @@ interface Recipe {
   description: string;
   cooking_time: number;
   image_url: string;
-  category: "vegetarian" | "non_vegetarian" | "beverages" | "desserts" | "snacks";
+  category: RecipeCategory;
+  ingredients: string[];
+  instructions: string;
 }
 
 const CategoryPage = () => {
   const { category } = useParams();
+  const navigate = useNavigate();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +33,7 @@ const CategoryPage = () => {
   const fetchRecipes = async () => {
     try {
       // Convert URL parameter to match database enum values
-      let dbCategory;
+      let dbCategory: RecipeCategory;
       switch (category) {
         case "vegetarian":
           dbCategory = "vegetarian";
@@ -92,39 +97,58 @@ const CategoryPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 capitalize">
-          {category?.replace("-", " ")} Recipes
-        </h1>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {recipes.map((recipe) => (
-            <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-              <img
-                src={recipe.image_url}
-                alt={recipe.title}
-                className="h-48 w-full object-cover"
-              />
-              <CardHeader>
-                <CardTitle>{recipe.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-500 mb-4">{recipe.description}</p>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-500">
-                    Cooking time: {recipe.cooking_time} mins
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => saveRecipe(recipe.id)}
-                  >
-                    <Heart className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+    <div className="min-h-screen bg-gray-50">
+      {/* Navigation Bar */}
+      <nav className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
+              <ChefHat className="w-8 h-8 text-orange-500" />
+              <span className="ml-2 text-2xl font-semibold text-gray-900">Cook Book</span>
+            </div>
+            <div className="hidden md:flex space-x-8">
+              <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
+              <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
+              <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-8 capitalize">
+            {category?.replace("-", " ")} Recipes
+          </h1>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {recipes.map((recipe) => (
+              <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <img
+                  src={recipe.image_url}
+                  alt={recipe.title}
+                  className="h-48 w-full object-cover"
+                />
+                <CardHeader>
+                  <CardTitle>{recipe.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-500 mb-4">{recipe.description}</p>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-500">
+                      Cooking time: {recipe.cooking_time} mins
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => saveRecipe(recipe.id)}
+                    >
+                      <Heart className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
     </div>
