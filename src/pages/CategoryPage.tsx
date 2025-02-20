@@ -20,6 +20,11 @@ interface Recipe {
   instructions: string;
 }
 
+const isValidCategory = (category: string | undefined): category is RecipeCategory => {
+  const validCategories: RecipeCategory[] = ["vegetarian", "non_vegetarian", "beverages", "desserts", "snacks"];
+  return !!category && validCategories.includes(category as RecipeCategory);
+};
+
 const CategoryPage = () => {
   const { category } = useParams();
   const navigate = useNavigate();
@@ -36,7 +41,10 @@ const CategoryPage = () => {
         throw new Error("Category parameter is missing");
       }
 
-      // The URL parameter already matches the database enum values
+      if (!isValidCategory(category)) {
+        throw new Error("Invalid category");
+      }
+
       const { data, error } = await supabase
         .from("recipes")
         .select("*")
