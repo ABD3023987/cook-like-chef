@@ -38,6 +38,7 @@ export type Database = {
           image_url: string | null
           ingredients: string[]
           instructions: string
+          nutritional_info: Json | null
           title: string
         }
         Insert: {
@@ -50,6 +51,7 @@ export type Database = {
           image_url?: string | null
           ingredients: string[]
           instructions: string
+          nutritional_info?: Json | null
           title: string
         }
         Update: {
@@ -62,6 +64,7 @@ export type Database = {
           image_url?: string | null
           ingredients?: string[]
           instructions?: string
+          nutritional_info?: Json | null
           title?: string
         }
         Relationships: []

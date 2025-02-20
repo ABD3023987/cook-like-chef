@@ -18,6 +18,13 @@ interface Recipe {
   category: RecipeCategory;
   ingredients: string[];
   instructions: string;
+  nutritional_info: {
+    calories: number;
+    protein: string;
+    carbs: string;
+    fat: string;
+    fiber: string;
+  };
 }
 
 const isValidCategory = (category: string | undefined): category is RecipeCategory => {
@@ -52,7 +59,7 @@ const CategoryPage = () => {
 
       if (error) throw error;
       
-      console.log("Fetched recipes:", data); // Debug log
+      console.log("Fetched recipes:", data);
       setRecipes(data || []);
     } catch (error) {
       console.error("Error fetching recipes:", error);
@@ -120,7 +127,11 @@ const CategoryPage = () => {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {recipes.map((recipe) => (
-                <Card key={recipe.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <Card 
+                  key={recipe.id} 
+                  className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+                  onClick={() => navigate(`/recipe/${recipe.id}`)}
+                >
                   {recipe.image_url && (
                     <img
                       src={recipe.image_url}
@@ -140,7 +151,10 @@ const CategoryPage = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => saveRecipe(recipe.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          saveRecipe(recipe.id);
+                        }}
                       >
                         <Heart className="h-4 w-4" />
                       </Button>
