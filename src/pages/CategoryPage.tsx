@@ -6,8 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Heart, ChefHat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Json } from "@/integrations/supabase/types";
 
 type RecipeCategory = "vegetarian" | "non_vegetarian" | "beverages" | "desserts" | "snacks";
+
+interface NutritionalInfo {
+  calories: number;
+  protein: string;
+  carbs: string;
+  fat: string;
+  fiber: string;
+}
 
 interface Recipe {
   id: string;
@@ -18,13 +27,9 @@ interface Recipe {
   category: RecipeCategory;
   ingredients: string[];
   instructions: string;
-  nutritional_info: {
-    calories: number;
-    protein: string;
-    carbs: string;
-    fat: string;
-    fiber: string;
-  };
+  nutritional_info: NutritionalInfo;
+  author_id: string;
+  created_at: string;
 }
 
 const isValidCategory = (category: string | undefined): category is RecipeCategory => {
@@ -60,7 +65,13 @@ const CategoryPage = () => {
       if (error) throw error;
       
       console.log("Fetched recipes:", data);
-      setRecipes(data || []);
+      // Transform the data to ensure nutritional_info is properly typed
+      const typedRecipes = data?.map(recipe => ({
+        ...recipe,
+        nutritional_info: recipe.nutritional_info as NutritionalInfo
+      })) || [];
+      
+      setRecipes(typedRecipes);
     } catch (error) {
       console.error("Error fetching recipes:", error);
       toast.error("Failed to load recipes");

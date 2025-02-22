@@ -6,6 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Heart, ChefHat, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Json } from "@/integrations/supabase/types";
+
+interface NutritionalInfo {
+  calories: number;
+  protein: string;
+  carbs: string;
+  fat: string;
+  fiber: string;
+}
 
 interface Recipe {
   id: string;
@@ -16,13 +25,9 @@ interface Recipe {
   category: string;
   ingredients: string[];
   instructions: string;
-  nutritional_info: {
-    calories: number;
-    protein: string;
-    carbs: string;
-    fat: string;
-    fiber: string;
-  };
+  nutritional_info: NutritionalInfo;
+  author_id: string;
+  created_at: string;
 }
 
 const RecipeDetail = () => {
@@ -44,7 +49,14 @@ const RecipeDetail = () => {
         .single();
 
       if (error) throw error;
-      setRecipe(data);
+      
+      // Transform the data to ensure nutritional_info is properly typed
+      const typedRecipe = {
+        ...data,
+        nutritional_info: data.nutritional_info as NutritionalInfo
+      };
+      
+      setRecipe(typedRecipe);
     } catch (error) {
       console.error("Error fetching recipe:", error);
       toast.error("Failed to load recipe");
