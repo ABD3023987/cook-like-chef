@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChefHat } from "lucide-react";
+import { ChefHat, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -63,9 +63,18 @@ const Auth = () => {
       <nav className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
-              <ChefHat className="w-8 h-8 text-orange-500" />
-              <span className="ml-2 text-2xl font-semibold text-gray-900">Cook Book</span>
+            <div className="flex items-center">
+              <Button
+                variant="ghost"
+                className="mr-2"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
+                <ChefHat className="w-8 h-8 text-orange-500" />
+                <span className="ml-2 text-2xl font-semibold text-gray-900">Cook Book</span>
+              </div>
             </div>
           </div>
         </div>

@@ -18,6 +18,8 @@ import { toast } from "sonner";
 interface Profile {
   username: string | null;
   id: string;
+  email?: string | null;
+  avatar_url?: string | null;
 }
 
 export function ProfileDropdown() {
@@ -41,7 +43,12 @@ export function ProfileDropdown() {
         .single();
 
       if (error) throw error;
-      setProfile(data);
+      
+      // Include email from the session
+      setProfile({
+        ...data,
+        email: session.user.email
+      });
     } catch (error) {
       console.error('Error fetching profile:', error);
     }

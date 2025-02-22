@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +13,7 @@ interface NutritionalInfo {
   carbs: string;
   fat: string;
   fiber: string;
+  [key: string]: string | number; // Add index signature for Json compatibility
 }
 
 interface Recipe {
