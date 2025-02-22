@@ -8,6 +8,9 @@ import Index from "./pages/Index";
 import CategoryPage from "./pages/CategoryPage";
 import RecipeDetail from "./pages/RecipeDetail";
 import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Auth from "./pages/Auth";
+import ExploreRecipes from "./pages/ExploreRecipes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -23,6 +26,9 @@ const App = () => (
           <Route path="/category/:category" element={<CategoryPage />} />
           <Route path="/recipe/:id" element={<RecipeDetail />} />
           <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/explore" element={<ExploreRecipes />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

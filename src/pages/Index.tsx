@@ -1,8 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -61,6 +60,15 @@ const Index = () => {
 
       {/* Categories Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-8">
+          <Button 
+            onClick={() => navigate("/explore")}
+            className="bg-orange-500 hover:bg-orange-600 text-white"
+          >
+            <Search className="w-4 h-4 mr-2" />
+            Explore All Recipes
+          </Button>
+        </div>
         <h2 className="text-3xl font-bold text-white mb-8 text-center">Browse Categories</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
