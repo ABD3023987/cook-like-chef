@@ -1,0 +1,170 @@
+
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ChefHat, Heart, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface Recipe {
+  recipes: {
+    id: string;
+    title: string;
+    description: string;
+    cooking_time: number;
+    image_url: string;
+    category: string;
+  };
+}
+
+interface SavedRecipe {
+  id: string;
+  recipe_id: string;
+  recipes: Recipe["recipes"];
+}
+
+const SavedRecipes = () => {
+  const navigate = useNavigate();
+  const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    checkAuth();
+    fetchSavedRecipes();
+  }, []);
+
+  const checkAuth = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      navigate("/auth");
+      toast.error("Please login to view saved recipes");
+    }
+  };
+
+  const fetchSavedRecipes = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('saved_recipes')
+        .select(`
+          id,
+          recipe_id,
+          recipes (
+            id,
+            title,
+            description,
+            cooking_time,
+            image_url,
+            category
+          )
+        `);
+
+      if (error) throw error;
+      console.log("Fetched saved recipes:", data);
+      setSavedRecipes(data || []);
+    } catch (error) {
+      console.error("Error fetching saved recipes:", error);
+      toast.error("Failed to load saved recipes");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeFromSaved = async (savedRecipeId: string) => {
+    try {
+      const { error } = await supabase
+        .from('saved_recipes')
+        .delete()
+        .eq('id', savedRecipeId);
+
+      if (error) throw error;
+      
+      setSavedRecipes(prevRecipes => 
+        prevRecipes.filter(recipe => recipe.id !== savedRecipeId)
+      );
+      toast.success("Recipe removed from saved collection");
+    } catch (error) {
+      console.error("Error removing recipe:", error);
+      toast.error("Failed to remove recipe");
+    }
+  };
+
+  if (loading) {
+    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Navigation Bar */}
+      <nav className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
+              <ChefHat className="w-8 h-8 text-orange-500" />
+              <span className="ml-2 text-2xl font-semibold text-gray-900">Cook Book</span>
+            </div>
+            <div className="hidden md:flex space-x-8">
+              <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
+              <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
+              <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-8">
+            Saved Recipes
+          </h1>
+          {savedRecipes.length === 0 ? (
+            <div className="text-center text-gray-500">
+              You haven't saved any recipes yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {savedRecipes.map((saved) => (
+                <Card 
+                  key={saved.id} 
+                  className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+                  onClick={() => navigate(`/recipe/${saved.recipes.id}`)}
+                >
+                  {saved.recipes.image_url && (
+                    <img
+                      src={saved.recipes.image_url}
+                      alt={saved.recipes.title}
+                      className="h-48 w-full object-cover"
+                    />
+                  )}
+                  <CardHeader>
+                    <CardTitle>{saved.recipes.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-500 mb-4">{saved.recipes.description}</p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-500">
+                        Cooking time: {saved.recipes.cooking_time} mins
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeFromSaved(saved.id);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SavedRecipes;

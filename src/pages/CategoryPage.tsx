@@ -84,11 +84,25 @@ const CategoryPage = () => {
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session) {
+      navigate("/auth");
       toast.error("Please login to save recipes");
       return;
     }
 
     try {
+      // Check if recipe is already saved
+      const { data: existingRecipe } = await supabase
+        .from("saved_recipes")
+        .select("id")
+        .eq("recipe_id", recipeId)
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (existingRecipe) {
+        toast.error("Recipe already saved to your collection");
+        return;
+      }
+
       const { error } = await supabase
         .from("saved_recipes")
         .insert([
