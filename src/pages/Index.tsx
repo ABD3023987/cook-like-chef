@@ -2,9 +2,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search } from "lucide-react";
+import { ProfileDropdown } from "@/components/ProfileDropdown";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    // Check initial auth state
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAuthenticated(!!session);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setIsAuthenticated(!!session);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const categories = [
     { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", path: "/category/vegetarian" },
@@ -28,16 +48,24 @@ const Index = () => {
               <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
               <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
               <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
-              <Button variant="ghost" onClick={() => navigate("/saved-recipes")}>
-                <Heart className="w-4 h-4 mr-2" />
-                Saved Recipes
-              </Button>
+              {isAuthenticated && (
+                <Button variant="ghost" onClick={() => navigate("/saved-recipes")}>
+                  <Heart className="w-4 h-4 mr-2" />
+                  Saved Recipes
+                </Button>
+              )}
             </div>
             <div className="flex items-center space-x-4">
-              <Button variant="outline" onClick={() => navigate("/auth")}>
-                Login
-              </Button>
-              <Button onClick={() => navigate("/auth?mode=signup")}>Sign Up</Button>
+              {isAuthenticated ? (
+                <ProfileDropdown />
+              ) : (
+                <>
+                  <Button variant="outline" onClick={() => navigate("/auth")}>
+                    Login
+                  </Button>
+                  <Button onClick={() => navigate("/auth?mode=signup")}>Sign Up</Button>
+                </>
+              )}
             </div>
           </div>
         </div>
