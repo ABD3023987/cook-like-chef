@@ -37,6 +37,21 @@ const isValidCategory = (category: string | undefined): category is RecipeCatego
   return !!category && validCategories.includes(category as RecipeCategory);
 };
 
+// Helper function to validate NutritionalInfo
+const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
+  if (typeof info !== 'object' || info === null || Array.isArray(info)) {
+    return false;
+  }
+  
+  const requiredKeys = ['calories', 'protein', 'carbs', 'fat', 'fiber'];
+  return requiredKeys.every(key => key in info) &&
+    typeof (info as any).calories === 'number' &&
+    typeof (info as any).protein === 'string' &&
+    typeof (info as any).carbs === 'string' &&
+    typeof (info as any).fat === 'string' &&
+    typeof (info as any).fiber === 'string';
+};
+
 const CategoryPage = () => {
   const { category } = useParams();
   const navigate = useNavigate();
@@ -65,11 +80,27 @@ const CategoryPage = () => {
       if (error) throw error;
       
       console.log("Fetched recipes:", data);
-      // Transform the data to ensure nutritional_info is properly typed
-      const typedRecipes = data?.map(recipe => ({
-        ...recipe,
-        nutritional_info: recipe.nutritional_info as NutritionalInfo
-      })) || [];
+      
+      // Transform and validate the data
+      const typedRecipes = data?.map(recipe => {
+        // Create default nutritional info if missing or invalid
+        const defaultNutritionalInfo: NutritionalInfo = {
+          calories: 0,
+          protein: "0g",
+          carbs: "0g",
+          fat: "0g",
+          fiber: "0g"
+        };
+
+        const nutritionalInfo = isValidNutritionalInfo(recipe.nutritional_info)
+          ? recipe.nutritional_info
+          : defaultNutritionalInfo;
+
+        return {
+          ...recipe,
+          nutritional_info: nutritionalInfo
+        };
+      }) || [];
       
       setRecipes(typedRecipes);
     } catch (error) {

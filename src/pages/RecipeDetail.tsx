@@ -30,6 +30,21 @@ interface Recipe {
   created_at: string;
 }
 
+// Helper function to validate NutritionalInfo
+const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
+  if (typeof info !== 'object' || info === null || Array.isArray(info)) {
+    return false;
+  }
+  
+  const requiredKeys = ['calories', 'protein', 'carbs', 'fat', 'fiber'];
+  return requiredKeys.every(key => key in info) &&
+    typeof (info as any).calories === 'number' &&
+    typeof (info as any).protein === 'string' &&
+    typeof (info as any).carbs === 'string' &&
+    typeof (info as any).fat === 'string' &&
+    typeof (info as any).fiber === 'string';
+};
+
 const RecipeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -49,11 +64,23 @@ const RecipeDetail = () => {
         .single();
 
       if (error) throw error;
-      
-      // Transform the data to ensure nutritional_info is properly typed
+
+      // Default nutritional info if missing or invalid
+      const defaultNutritionalInfo: NutritionalInfo = {
+        calories: 0,
+        protein: "0g",
+        carbs: "0g",
+        fat: "0g",
+        fiber: "0g"
+      };
+
+      const nutritionalInfo = isValidNutritionalInfo(data.nutritional_info)
+        ? data.nutritional_info
+        : defaultNutritionalInfo;
+
       const typedRecipe = {
         ...data,
-        nutritional_info: data.nutritional_info as NutritionalInfo
+        nutritional_info: nutritionalInfo
       };
       
       setRecipe(typedRecipe);
