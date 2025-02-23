@@ -5,6 +5,7 @@ import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search } from "
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -146,6 +147,29 @@ const Index = () => {
                 <h3 className="mt-4 text-xl font-semibold text-white">Save Favorites</h3>
                 <p className="mt-2 text-gray-200">Create your personal collection</p>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* About Section */}
+      <div className="bg-white/95 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-shrink-0">
+              <Avatar className="w-32 h-32 border-4 border-orange-500">
+                <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="BALAJI" />
+                <AvatarFallback>BA</AvatarFallback>
+              </Avatar>
+            </div>
+            <div className="flex-1 text-center md:text-left">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">BALAJI</h2>
+              <p className="text-lg text-gray-600 max-w-2xl">
+                Welcome to my cookbook website! I'm passionate about sharing delicious recipes that bring joy to your kitchen. 
+                This platform is designed to make cooking accessible and enjoyable for everyone, from beginners to experienced chefs. 
+                Here you'll find a carefully curated collection of recipes across different categories, with detailed instructions 
+                and nutritional information to help you make informed choices about what you cook and eat.
+              </p>
             </div>
           </div>
         </div>
