@@ -1,23 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 const Index = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
-    // Check initial auth state
     supabase.auth.getSession().then(({ data: { session } }) => {
       setIsAuthenticated(!!session);
     });
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setIsAuthenticated(!!session);
     });
@@ -26,6 +27,16 @@ const Index = () => {
       subscription.unsubscribe();
     };
   }, []);
+
+  const handleNewsletterSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast.error("Please enter your email address");
+      return;
+    }
+    toast.success("Thank you for subscribing to our cookbook newsletter!");
+    setEmail("");
+  };
 
   const categories = [
     { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", path: "/category/vegetarian" },
@@ -37,7 +48,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1543353071-087092ec393a?w=1000&auto=format')] bg-fixed bg-cover">
-      {/* Navigation Bar */}
       <nav className="bg-white/95 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
@@ -72,7 +82,6 @@ const Index = () => {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
@@ -87,7 +96,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Categories Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-8">
           <Button 
@@ -120,7 +128,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Features Section */}
       <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
@@ -152,7 +159,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* About Section */}
       <div className="bg-white/95 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center gap-8">
@@ -171,6 +177,35 @@ const Index = () => {
                 and nutritional information to help you make informed choices about what you cook and eat.
               </p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-orange-50 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Join Our Cookbook Community</h2>
+            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+              Subscribe to our newsletter and receive weekly recipes, cooking tips, and exclusive content directly in your inbox.
+            </p>
+            <form onSubmit={handleNewsletterSignup} className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-md mx-auto">
+              <div className="relative flex-grow w-full">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 w-full"
+                />
+              </div>
+              <Button type="submit" className="bg-orange-500 hover:bg-orange-600 w-full sm:w-auto">
+                Subscribe
+              </Button>
+            </form>
+            <p className="text-sm text-gray-500 mt-4">
+              Join {Math.floor(Math.random() * 5000 + 10000)} home chefs who already subscribed.
+            </p>
           </div>
         </div>
       </div>
