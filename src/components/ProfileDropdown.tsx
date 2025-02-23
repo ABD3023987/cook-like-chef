@@ -26,9 +26,11 @@ interface Profile {
 export function ProfileDropdown() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
   useEffect(() => {
+    setMounted(true);
     fetchProfile();
   }, []);
 
@@ -41,7 +43,7 @@ export function ProfileDropdown() {
         .from('profiles')
         .select('*')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       
@@ -64,6 +66,8 @@ export function ProfileDropdown() {
       toast.error(error.message);
     }
   };
+
+  if (!mounted) return null;
 
   return (
     <DropdownMenu>
@@ -88,7 +92,7 @@ export function ProfileDropdown() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-          {theme === 'dark' ? (
+          {theme === "dark" ? (
             <>
               <Sun className="mr-2 h-4 w-4" />
               <span>Light Theme</span>

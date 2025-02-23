@@ -16,7 +16,7 @@ const Index = () => {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
 
-  const { data: recipes } = useQuery({
+  const { data: recipes, isLoading } = useQuery({
     queryKey: ['featured-recipes'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -45,12 +45,13 @@ const Index = () => {
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
-      setEmailError("");
+      setEmailError("Email is required");
     } else if (!emailRegex.test(email)) {
-      setEmailError("Invalid email address");
+      setEmailError("Please enter a valid email address");
     } else {
       setEmailError("");
     }
+    return emailRegex.test(email);
   };
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,8 +62,8 @@ const Index = () => {
 
   const handleNewsletterSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || emailError) {
-      toast.error(emailError || "Please enter your email address");
+    if (!validateEmail(email)) {
+      toast.error(emailError || "Please enter a valid email address");
       return;
     }
     toast.success("Thank you for subscribing to our cookbook newsletter!");
@@ -127,6 +128,43 @@ const Index = () => {
           </div>
         </div>
       </div>
+
+      {recipes && recipes.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Recipes</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recipes.map((recipe) => (
+              <Card 
+                key={recipe.id} 
+                className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90"
+                onClick={() => navigate(`/recipe/${recipe.id}`)}
+              >
+                <CardContent className="p-6">
+                  {recipe.image_url && (
+                    <div className="aspect-video mb-4 overflow-hidden rounded-lg">
+                      <img 
+                        src={recipe.image_url} 
+                        alt={recipe.title}
+                        className="w-full h-full object-cover transition-transform hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
+                  <p className="mt-2 text-gray-500 dark:text-gray-400 line-clamp-2">{recipe.description}</p>
+                  <div className="mt-4 flex items-center gap-4">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                      {recipe.cooking_time} mins
+                    </span>
+                    <span className="text-sm text-gray-600 dark:text-gray-400 capitalize">
+                      {recipe.category}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-8">
@@ -248,43 +286,6 @@ const Index = () => {
           </div>
         </div>
       </div>
-
-      {recipes && recipes.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Recipes</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recipes.map((recipe) => (
-              <Card 
-                key={recipe.id} 
-                className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
-                onClick={() => navigate(`/recipe/${recipe.id}`)}
-              >
-                <CardContent className="p-6">
-                  {recipe.image_url && (
-                    <div className="aspect-video mb-4 overflow-hidden rounded-lg">
-                      <img 
-                        src={recipe.image_url} 
-                        alt={recipe.title}
-                        className="w-full h-full object-cover transition-transform hover:scale-105"
-                      />
-                    </div>
-                  )}
-                  <h3 className="text-xl font-semibold text-gray-900">{recipe.title}</h3>
-                  <p className="mt-2 text-gray-500 line-clamp-2">{recipe.description}</p>
-                  <div className="mt-4 flex items-center gap-4">
-                    <span className="text-sm text-gray-600">
-                      {recipe.cooking_time} mins
-                    </span>
-                    <span className="text-sm text-gray-600 capitalize">
-                      {recipe.category}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
