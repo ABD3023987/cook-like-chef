@@ -8,11 +8,25 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 const Index = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+
+  const { data: recipes } = useQuery({
+    queryKey: ['featured-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .limit(6);
+      if (error) throw error;
+      return data;
+    },
+  });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -28,14 +42,32 @@ const Index = () => {
     };
   }, []);
 
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      setEmailError("");
+    } else if (!emailRegex.test(email)) {
+      setEmailError("Invalid email address");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newEmail = e.target.value;
+    setEmail(newEmail);
+    validateEmail(newEmail);
+  };
+
   const handleNewsletterSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
-      toast.error("Please enter your email address");
+    if (!email || emailError) {
+      toast.error(emailError || "Please enter your email address");
       return;
     }
     toast.success("Thank you for subscribing to our cookbook newsletter!");
     setEmail("");
+    setEmailError("");
   };
 
   const categories = [
@@ -195,11 +227,18 @@ const Index = () => {
                   type="email"
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 w-full"
+                  onChange={handleEmailChange}
+                  className={`pl-10 w-full ${emailError ? 'border-red-500' : ''}`}
                 />
+                {emailError && (
+                  <p className="text-red-500 text-sm mt-1 text-left">{emailError}</p>
+                )}
               </div>
-              <Button type="submit" className="bg-orange-500 hover:bg-orange-600 w-full sm:w-auto">
+              <Button 
+                type="submit" 
+                className="bg-orange-500 hover:bg-orange-600 w-full sm:w-auto"
+                disabled={!!emailError}
+              >
                 Subscribe
               </Button>
             </form>
@@ -209,6 +248,43 @@ const Index = () => {
           </div>
         </div>
       </div>
+
+      {recipes && recipes.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Recipes</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recipes.map((recipe) => (
+              <Card 
+                key={recipe.id} 
+                className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
+                onClick={() => navigate(`/recipe/${recipe.id}`)}
+              >
+                <CardContent className="p-6">
+                  {recipe.image_url && (
+                    <div className="aspect-video mb-4 overflow-hidden rounded-lg">
+                      <img 
+                        src={recipe.image_url} 
+                        alt={recipe.title}
+                        className="w-full h-full object-cover transition-transform hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <h3 className="text-xl font-semibold text-gray-900">{recipe.title}</h3>
+                  <p className="mt-2 text-gray-500 line-clamp-2">{recipe.description}</p>
+                  <div className="mt-4 flex items-center gap-4">
+                    <span className="text-sm text-gray-600">
+                      {recipe.cooking_time} mins
+                    </span>
+                    <span className="text-sm text-gray-600 capitalize">
+                      {recipe.category}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

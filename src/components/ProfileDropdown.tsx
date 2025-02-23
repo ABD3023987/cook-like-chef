@@ -14,6 +14,7 @@ import { User, LogOut, Moon, Sun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 
 interface Profile {
   username: string | null;
@@ -25,7 +26,7 @@ interface Profile {
 export function ProfileDropdown() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     fetchProfile();
@@ -44,7 +45,6 @@ export function ProfileDropdown() {
 
       if (error) throw error;
       
-      // Include email from the session
       setProfile({
         ...data,
         email: session.user.email
@@ -63,11 +63,6 @@ export function ProfileDropdown() {
     } catch (error: any) {
       toast.error(error.message);
     }
-  };
-
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
-    // You can implement actual theme switching logic here
   };
 
   return (
@@ -92,16 +87,16 @@ export function ProfileDropdown() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={toggleTheme}>
-          {theme === 'light' ? (
-            <>
-              <Moon className="mr-2 h-4 w-4" />
-              <span>Dark Theme</span>
-            </>
-          ) : (
+        <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+          {theme === 'dark' ? (
             <>
               <Sun className="mr-2 h-4 w-4" />
               <span>Light Theme</span>
+            </>
+          ) : (
+            <>
+              <Moon className="mr-2 h-4 w-4" />
+              <span>Dark Theme</span>
             </>
           )}
         </DropdownMenuItem>
