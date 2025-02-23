@@ -23,10 +23,22 @@ const Auth = () => {
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const mode = searchParams.get("mode") || "signin";
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (!validateEmail(email)) {
+      toast.error("Please enter a valid email address");
+      setIsLoading(false);
+      return;
+    }
 
     try {
       if (mode === "signup") {
@@ -58,6 +70,30 @@ const Auth = () => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    if (!validateEmail(email)) {
+      toast.error("Please enter a valid email address");
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth?mode=reset`,
+      });
+      if (error) throw error;
+      toast.success("Password reset instructions have been sent to your email");
+      setShowForgotPassword(false);
+    } catch (error: any) {
+      toast.error(error.message || "Failed to send reset instructions");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white shadow-sm">
@@ -83,15 +119,23 @@ const Auth = () => {
       <div className="max-w-md mx-auto px-4 py-12">
         <Card>
           <CardHeader>
-            <CardTitle>{mode === "signup" ? "Create Account" : "Welcome Back"}</CardTitle>
+            <CardTitle>
+              {showForgotPassword 
+                ? "Reset Password"
+                : mode === "signup" 
+                  ? "Create Account" 
+                  : "Welcome Back"}
+            </CardTitle>
             <CardDescription>
-              {mode === "signup" 
-                ? "Sign up to save your favorite recipes and create your own cookbook." 
-                : "Sign in to access your saved recipes and preferences."}
+              {showForgotPassword 
+                ? "Enter your email to receive password reset instructions"
+                : mode === "signup" 
+                  ? "Sign up to save your favorite recipes and create your own cookbook." 
+                  : "Sign in to access your saved recipes and preferences."}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleAuth} className="space-y-4">
+            <form onSubmit={showForgotPassword ? handleForgotPassword : handleAuth} className="space-y-4">
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                   Email
@@ -105,60 +149,93 @@ const Auth = () => {
                 />
               </div>
               
-              {mode === "signup" && (
+              {!showForgotPassword && (
                 <>
+                  {mode === "signup" && (
+                    <>
+                      <div>
+                        <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
+                          Full Name
+                        </label>
+                        <Input
+                          type="text"
+                          id="fullName"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+                          Phone Number
+                        </label>
+                        <Input
+                          type="tel"
+                          id="phoneNumber"
+                          value={phoneNumber}
+                          onChange={(e) => setPhoneNumber(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </>
+                  )}
+                  
                   <div>
-                    <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
-                      Full Name
+                    <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                      Password
                     </label>
                     <Input
-                      type="text"
-                      id="fullName"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
-                      Phone Number
-                    </label>
-                    <Input
-                      type="tel"
-                      id="phoneNumber"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      type="password"
+                      id="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                       required
                     />
                   </div>
                 </>
               )}
               
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                  Password
-                </label>
-                <Input
-                  type="password"
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Loading..." : mode === "signup" ? "Sign Up" : "Sign In"}
+                {isLoading 
+                  ? "Loading..." 
+                  : showForgotPassword 
+                    ? "Send Reset Instructions"
+                    : mode === "signup" 
+                      ? "Sign Up" 
+                      : "Sign In"}
               </Button>
             </form>
             
-            <div className="mt-4 text-center">
-              <Button
-                variant="link"
-                onClick={() => navigate(`/auth?mode=${mode === "signup" ? "signin" : "signup"}`)}
-              >
-                {mode === "signup" ? "Already have an account? Sign In" : "Need an account? Sign Up"}
-              </Button>
+            <div className="mt-4 text-center space-y-2">
+              {!showForgotPassword && mode === "signin" && (
+                <Button
+                  variant="link"
+                  type="button"
+                  onClick={() => setShowForgotPassword(true)}
+                >
+                  Forgot your password?
+                </Button>
+              )}
+              
+              {showForgotPassword && (
+                <Button
+                  variant="link"
+                  type="button"
+                  onClick={() => setShowForgotPassword(false)}
+                >
+                  Back to Sign In
+                </Button>
+              )}
+
+              {!showForgotPassword && (
+                <Button
+                  variant="link"
+                  type="button"
+                  onClick={() => navigate(`/auth?mode=${mode === "signup" ? "signin" : "signup"}`)}
+                >
+                  {mode === "signup" ? "Already have an account? Sign In" : "Need an account? Sign Up"}
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
