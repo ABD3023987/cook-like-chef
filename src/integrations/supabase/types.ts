@@ -98,6 +98,35 @@ export type Database = {
           },
         ]
       }
+      shared_recipes: {
+        Row: {
+          created_at: string
+          id: string
+          recipe_id: string
+          shared_by: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          recipe_id: string
+          shared_by: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipe_id?: string
+          shared_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_recipes_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
