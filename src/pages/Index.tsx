@@ -1,7 +1,8 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,12 +10,47 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+interface SavedRecipe {
+  id: string;
+  recipe_id: string;
+  recipes: {
+    id: string;
+    title: string;
+  };
+}
 
 const Index = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [isLongPressing, setIsLongPressing] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
+    queryKey: ['saved-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('saved_recipes')
+        .select(`
+          id,
+          recipe_id,
+          recipes (
+            id,
+            title
+          )
+        `);
+      if (error) throw error;
+      return data as SavedRecipe[];
+    },
+    enabled: isAuthenticated,
+  });
 
   const { data: recipes, isLoading } = useQuery({
     queryKey: ['featured-recipes'],
@@ -41,6 +77,70 @@ const Index = () => {
       subscription.unsubscribe();
     };
   }, []);
+
+  const handleRemoveFromSaved = async (savedRecipeId: string) => {
+    try {
+      const { error } = await supabase
+        .from('saved_recipes')
+        .delete()
+        .eq('id', savedRecipeId);
+
+      if (error) throw error;
+      
+      await refetchSavedRecipes();
+      toast.success("Recipe removed from saved collection");
+    } catch (error) {
+      console.error("Error removing recipe:", error);
+      toast.error("Failed to remove recipe");
+    }
+  };
+
+  const handleShare = async (recipeId: string) => {
+    try {
+      const shareUrl = `${window.location.origin}/recipe/${recipeId}`;
+      await navigator.share({
+        title: 'Check out this recipe!',
+        url: shareUrl
+      });
+      toast.success("Recipe shared successfully");
+    } catch (error) {
+      console.error("Error sharing recipe:", error);
+      // User probably cancelled sharing
+      if ((error as Error).name !== 'AbortError') {
+        toast.error("Failed to share recipe");
+      }
+    }
+  };
+
+  let longPressTimer: ReturnType<typeof setTimeout>;
+
+  const handleMouseDown = () => {
+    if (!isAuthenticated) return;
+    
+    longPressTimer = setTimeout(() => {
+      setIsLongPressing(true);
+      setPopoverOpen(true);
+    }, 500); // 500ms for long press
+  };
+
+  const handleMouseUp = () => {
+    clearTimeout(longPressTimer);
+    setIsLongPressing(false);
+  };
+
+  const handleTouchStart = () => {
+    if (!isAuthenticated) return;
+    
+    longPressTimer = setTimeout(() => {
+      setIsLongPressing(true);
+      setPopoverOpen(true);
+    }, 500);
+  };
+
+  const handleTouchEnd = () => {
+    clearTimeout(longPressTimer);
+    setIsLongPressing(false);
+  };
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -93,10 +193,71 @@ const Index = () => {
               <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
               <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
               {isAuthenticated && (
-                <Button variant="ghost" onClick={() => navigate("/saved-recipes")}>
-                  <Heart className="w-4 h-4 mr-2" />
-                  Saved Recipes
-                </Button>
+                <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      onMouseDown={handleMouseDown}
+                      onMouseUp={handleMouseUp}
+                      onMouseLeave={handleMouseUp}
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={handleTouchEnd}
+                      onClick={() => {
+                        if (!isLongPressing) {
+                          navigate("/saved-recipes");
+                        }
+                      }}
+                    >
+                      <Heart className="w-4 h-4 mr-2" />
+                      Saved Recipes
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80" align="end">
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-sm">Saved Recipes</h4>
+                      <div className="divide-y">
+                        {savedRecipes?.length === 0 ? (
+                          <p className="text-sm text-gray-500 py-2">No saved recipes yet</p>
+                        ) : (
+                          savedRecipes?.map((saved) => (
+                            <div 
+                              key={saved.id} 
+                              className="flex items-center justify-between py-2"
+                            >
+                              <span 
+                                className="text-sm cursor-pointer hover:text-blue-500"
+                                onClick={() => {
+                                  setPopoverOpen(false);
+                                  navigate(`/recipe/${saved.recipes.id}`);
+                                }}
+                              >
+                                {saved.recipes.title}
+                              </span>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  onClick={() => handleShare(saved.recipes.id)}
+                                >
+                                  <Share className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0 text-red-500 hover:text-red-600"
+                                  onClick={() => handleRemoveFromSaved(saved.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               )}
             </div>
             <div className="flex items-center space-x-4">
