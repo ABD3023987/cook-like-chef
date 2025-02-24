@@ -13,7 +13,6 @@ import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 import ExploreRecipes from "./pages/ExploreRecipes";
 import SavedRecipes from "./pages/SavedRecipes";
-import SharedRecipes from "./pages/SharedRecipes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,7 +33,6 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/explore" element={<ExploreRecipes />} />
             <Route path="/saved-recipes" element={<SavedRecipes />} />
-            <Route path="/shared-recipes" element={<SharedRecipes />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
