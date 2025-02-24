@@ -129,6 +129,38 @@ const Index = () => {
         </div>
       </div>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-8">
+          <Button 
+            onClick={() => navigate("/explore")}
+            className="bg-orange-500 hover:bg-orange-600 text-white"
+          >
+            <Search className="w-4 h-4 mr-2" />
+            Explore All Recipes
+          </Button>
+        </div>
+        <h2 className="text-3xl font-bold text-white mb-8 text-center">Browse Categories</h2>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category) => (
+            <Card 
+              key={category.name} 
+              className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
+              onClick={() => navigate(category.path)}
+            >
+              <CardContent className="p-6">
+                <div className={`${category.color} p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4`}>
+                  {category.icon}
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
+                <p className="mt-2 text-gray-500">
+                  Explore our collection of {category.name.toLowerCase()} recipes
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
       {recipes && recipes.length > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Recipes</h2>
@@ -165,38 +197,6 @@ const Index = () => {
           </div>
         </div>
       )}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-8">
-          <Button 
-            onClick={() => navigate("/explore")}
-            className="bg-orange-500 hover:bg-orange-600 text-white"
-          >
-            <Search className="w-4 h-4 mr-2" />
-            Explore All Recipes
-          </Button>
-        </div>
-        <h2 className="text-3xl font-bold text-white mb-8 text-center">Browse Categories</h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => (
-            <Card 
-              key={category.name} 
-              className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
-              onClick={() => navigate(category.path)}
-            >
-              <CardContent className="p-6">
-                <div className={`${category.color} p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4`}>
-                  {category.icon}
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
-                <p className="mt-2 text-gray-500">
-                  Explore our collection of {category.name.toLowerCase()} recipes
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
 
       <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
