@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Moon, Sun } from "lucide-react";
+import { User, LogOut, Moon, Sun, Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ interface Profile {
   id: string;
   email?: string | null;
   avatar_url?: string | null;
+  phone_number?: string | null;
 }
 
 export function ProfileDropdown() {
@@ -53,6 +54,7 @@ export function ProfileDropdown() {
       });
     } catch (error) {
       console.error('Error fetching profile:', error);
+      toast.error('Failed to load profile');
     }
   };
 
@@ -69,12 +71,14 @@ export function ProfileDropdown() {
 
   if (!mounted) return null;
 
+  const displayName = profile?.username || 'User';
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10">
-            <AvatarImage src={profile?.avatar_url} alt={profile?.username || ''} />
+            <AvatarImage src={profile?.avatar_url} alt={displayName} />
             <AvatarFallback>
               <User className="h-6 w-6" />
             </AvatarFallback>
@@ -84,10 +88,16 @@ export function ProfileDropdown() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{profile?.username || 'User'}</p>
+            <p className="text-sm font-medium leading-none">{displayName}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {profile?.email || ''}
             </p>
+            {profile?.phone_number && (
+              <div className="flex items-center text-xs text-muted-foreground gap-1 mt-1">
+                <Phone className="h-3 w-3" />
+                {profile.phone_number}
+              </div>
+            )}
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
