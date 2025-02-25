@@ -1,8 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, WhatsApp } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -98,17 +97,12 @@ const Index = () => {
   const handleShare = async (recipeId: string) => {
     try {
       const shareUrl = `${window.location.origin}/recipe/${recipeId}`;
-      await navigator.share({
-        title: 'Check out this recipe!',
-        url: shareUrl
-      });
-      toast.success("Recipe shared successfully");
+      const whatsappUrl = `https://wa.me/?text=Check out this recipe! ${encodeURIComponent(shareUrl)}`;
+      window.open(whatsappUrl, '_blank');
+      toast.success("Opening WhatsApp to share recipe");
     } catch (error) {
       console.error("Error sharing recipe:", error);
-      // User probably cancelled sharing
-      if ((error as Error).name !== 'AbortError') {
-        toast.error("Failed to share recipe");
-      }
+      toast.error("Failed to share recipe");
     }
   };
 
@@ -190,7 +184,32 @@ const Index = () => {
             </div>
             <div className="hidden md:flex space-x-8">
               <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
-              <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    About
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80" align="end">
+                  <div className="flex items-center space-x-4">
+                    <Avatar className="w-16 h-16">
+                      <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="Balaji" />
+                      <AvatarFallback>BA</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h4 className="font-semibold text-lg">Balaji</h4>
+                      <p className="text-sm text-gray-500">Cookbook Creator</p>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
               {isAuthenticated && (
                 <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
@@ -240,7 +259,7 @@ const Index = () => {
                                   className="h-8 w-8 p-0"
                                   onClick={() => handleShare(saved.recipes.id)}
                                 >
-                                  <Share className="h-4 w-4" />
+                                  <WhatsApp className="h-4 w-4" />
                                 </Button>
                                 <Button
                                   variant="ghost"

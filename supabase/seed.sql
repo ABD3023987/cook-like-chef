@@ -1,151 +1,132 @@
 
--- Clear existing recipes if needed (commented out for safety)
--- DELETE FROM recipes;
+-- Add more recipes to each category
 
--- Vegetarian Recipes
+-- Additional Vegetarian Recipes
 INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
 VALUES
-  -- Existing recipes kept ... 
   (
-    'Mushroom Risotto',
-    'Creamy Italian risotto with fresh mushrooms and Parmesan cheese',
-    ARRAY['1 cup Arborio rice', '8 oz mushrooms', '1 onion', '4 cups vegetable broth', '1/2 cup white wine', 'Parmesan cheese', 'Butter', 'Garlic'],
-    'Sauté mushrooms and onions. Add rice and wine. Gradually add broth while stirring. Finish with Parmesan.',
-    40,
+    'Spinach and Ricotta Cannelloni',
+    'Classic Italian pasta tubes filled with spinach and ricotta cheese',
+    ARRAY['Cannelloni pasta', 'Fresh spinach', 'Ricotta cheese', 'Tomato sauce', 'Mozzarella', 'Garlic', 'Nutmeg'],
+    'Mix spinach with ricotta, fill pasta tubes, top with sauce and cheese, bake until golden.',
+    55,
     'vegetarian',
-    'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=800',
-    '{"calories": 320, "protein": "8g", "carbs": "45g", "fat": "12g", "fiber": "3g"}'::jsonb,
+    'https://images.unsplash.com/photo-1633436374961-09b92742047f?w=800',
+    '{"calories": 420, "protein": "22g", "carbs": "48g", "fat": "18g", "fiber": "4g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   ),
   (
-    'Vegetable Lasagna',
-    'Layers of pasta, vegetables, and cheese in a rich tomato sauce',
-    ARRAY['Lasagna noodles', 'Zucchini', 'Spinach', 'Ricotta cheese', 'Mozzarella', 'Tomato sauce', 'Garlic', 'Herbs'],
-    'Layer ingredients in a baking dish. Bake until bubbly and golden.',
-    60,
+    'Mediterranean Quinoa Bowl',
+    'Healthy bowl with quinoa, roasted vegetables, and feta cheese',
+    ARRAY['Quinoa', 'Cherry tomatoes', 'Cucumber', 'Red onion', 'Feta cheese', 'Olive oil', 'Lemon juice'],
+    'Cook quinoa, roast vegetables, combine with fresh ingredients and dressing.',
+    30,
     'vegetarian',
-    'https://images.unsplash.com/photo-1551892374-ecf8754cf8b0?w=800',
-    '{"calories": 380, "protein": "18g", "carbs": "42g", "fat": "16g", "fiber": "5g"}'::jsonb,
-    (SELECT id FROM profiles LIMIT 1)
-  ),
-  -- Add 18 more vegetarian recipes...
-  (
-    'Chickpea Curry',
-    'Spicy and hearty Indian-style curry with chickpeas',
-    ARRAY['Chickpeas', 'Onions', 'Tomatoes', 'Curry powder', 'Coconut milk', 'Garlic', 'Ginger', 'Rice'],
-    'Sauté spices, add vegetables and chickpeas, simmer in coconut milk. Serve with rice.',
-    35,
-    'vegetarian',
-    'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=800',
-    '{"calories": 350, "protein": "12g", "carbs": "52g", "fat": "14g", "fiber": "8g"}'::jsonb,
+    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800',
+    '{"calories": 380, "protein": "12g", "carbs": "45g", "fat": "16g", "fiber": "7g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   );
 
--- Non-Vegetarian Recipes
+-- Additional Non-Vegetarian Recipes
 INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
 VALUES
   (
-    'Grilled Chicken Breast',
-    'Juicy grilled chicken breast with herbs and lemon',
-    ARRAY['Chicken breast', 'Olive oil', 'Lemon', 'Garlic', 'Herbs', 'Salt', 'Pepper'],
-    'Marinate chicken with herbs and lemon. Grill until cooked through.',
-    30,
-    'non_vegetarian',
-    'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=800',
-    '{"calories": 250, "protein": "32g", "carbs": "2g", "fat": "12g", "fiber": "0g"}'::jsonb,
-    (SELECT id FROM profiles LIMIT 1)
-  ),
-  -- Add 19 more non-vegetarian recipes...
-  (
-    'Beef Stir Fry',
-    'Quick and flavorful beef stir fry with vegetables',
-    ARRAY['Beef strips', 'Bell peppers', 'Broccoli', 'Soy sauce', 'Ginger', 'Garlic', 'Rice'],
-    'Stir fry beef until browned, add vegetables and sauce. Serve over rice.',
+    'Lemon Herb Roasted Salmon',
+    'Fresh salmon fillet roasted with herbs and lemon',
+    ARRAY['Salmon fillet', 'Lemon', 'Fresh herbs', 'Olive oil', 'Garlic', 'Black pepper', 'Sea salt'],
+    'Season salmon, arrange lemon and herbs, roast until perfectly cooked.',
     25,
     'non_vegetarian',
-    'https://images.unsplash.com/photo-1541518763069-e7f6f86912e5?w=800',
-    '{"calories": 380, "protein": "28g", "carbs": "32g", "fat": "18g", "fiber": "4g"}'::jsonb,
+    'https://images.unsplash.com/photo-1485921325833-c519f76c4927?w=800',
+    '{"calories": 320, "protein": "34g", "carbs": "2g", "fat": "18g", "fiber": "0g"}'::jsonb,
+    (SELECT id FROM profiles LIMIT 1)
+  ),
+  (
+    'Chicken Tikka Masala',
+    'Aromatic Indian curry with tender chicken in a rich tomato sauce',
+    ARRAY['Chicken breast', 'Yogurt', 'Tomato sauce', 'Cream', 'Garam masala', 'Ginger', 'Garlic', 'Spices'],
+    'Marinate chicken, grill, then simmer in spiced tomato-cream sauce.',
+    45,
+    'non_vegetarian',
+    'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800',
+    '{"calories": 450, "protein": "38g", "carbs": "18g", "fat": "24g", "fiber": "3g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   );
 
--- Beverages
+-- Additional Beverages
 INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
 VALUES
   (
-    'Mango Lassi',
-    'Creamy Indian yogurt drink with mango',
-    ARRAY['Mango', 'Yogurt', 'Milk', 'Sugar', 'Cardamom'],
-    'Blend all ingredients until smooth. Serve chilled.',
-    10,
-    'beverages',
-    'https://images.unsplash.com/photo-1546173159-315724a31696?w=800',
-    '{"calories": 180, "protein": "4g", "carbs": "32g", "fat": "4g", "fiber": "2g"}'::jsonb,
-    (SELECT id FROM profiles LIMIT 1)
-  ),
-  -- Add 19 more beverage recipes...
-  (
-    'Green Smoothie',
-    'Healthy green smoothie with spinach and fruits',
-    ARRAY['Spinach', 'Banana', 'Apple', 'Almond milk', 'Chia seeds'],
+    'Berry Blast Smoothie',
+    'Refreshing smoothie packed with mixed berries and yogurt',
+    ARRAY['Mixed berries', 'Greek yogurt', 'Honey', 'Almond milk', 'Chia seeds'],
     'Blend all ingredients until smooth and creamy.',
     5,
     'beverages',
-    'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800',
-    '{"calories": 150, "protein": "5g", "carbs": "28g", "fat": "3g", "fiber": "6g"}'::jsonb,
-    (SELECT id FROM profiles LIMIT 1)
-  );
-
--- Desserts
-INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
-VALUES
-  (
-    'Chocolate Brownie',
-    'Rich and fudgy chocolate brownies',
-    ARRAY['Chocolate', 'Butter', 'Sugar', 'Eggs', 'Flour', 'Vanilla extract'],
-    'Melt chocolate and butter. Mix ingredients. Bake until done.',
-    45,
-    'desserts',
-    'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800',
-    '{"calories": 280, "protein": "4g", "carbs": "35g", "fat": "16g", "fiber": "2g"}'::jsonb,
+    'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800',
+    '{"calories": 180, "protein": "8g", "carbs": "28g", "fat": "4g", "fiber": "6g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   ),
-  -- Add 19 more dessert recipes...
   (
-    'Apple Pie',
-    'Classic American apple pie with flaky crust',
-    ARRAY['Apples', 'Pie crust', 'Sugar', 'Cinnamon', 'Butter', 'Lemon juice'],
-    'Prepare filling, add to crust, top with second crust, bake until golden.',
-    75,
-    'desserts',
-    'https://images.unsplash.com/photo-1568571780765-9276415d5d62?w=800',
-    '{"calories": 320, "protein": "3g", "carbs": "48g", "fat": "14g", "fiber": "3g"}'::jsonb,
+    'Spiced Chai Latte',
+    'Warming Indian tea with aromatic spices and milk',
+    ARRAY['Black tea', 'Milk', 'Cardamom', 'Cinnamon', 'Ginger', 'Cloves', 'Honey'],
+    'Simmer tea with spices, add milk and honey, strain and serve.',
+    15,
+    'beverages',
+    'https://images.unsplash.com/photo-1561336526-2914f13ceb29?w=800',
+    '{"calories": 120, "protein": "4g", "carbs": "18g", "fat": "5g", "fiber": "0g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   );
 
--- Snacks
+-- Additional Desserts
 INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
 VALUES
   (
-    'Spiced Nuts',
-    'Mixed nuts roasted with herbs and spices',
-    ARRAY['Mixed nuts', 'Olive oil', 'Rosemary', 'Cayenne', 'Salt', 'Black pepper'],
-    'Toss nuts with oil and spices. Roast until fragrant.',
+    'Tiramisu',
+    'Classic Italian dessert with coffee-soaked ladyfingers and mascarpone cream',
+    ARRAY['Ladyfingers', 'Mascarpone', 'Coffee', 'Eggs', 'Sugar', 'Cocoa powder'],
+    'Layer coffee-dipped ladyfingers with mascarpone mixture, dust with cocoa.',
+    30,
+    'desserts',
+    'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=800',
+    '{"calories": 380, "protein": "7g", "carbs": "42g", "fat": "22g", "fiber": "1g"}'::jsonb,
+    (SELECT id FROM profiles LIMIT 1)
+  ),
+  (
+    'Lemon Cheesecake',
+    'Creamy cheesecake with a bright lemon flavor',
+    ARRAY['Cream cheese', 'Graham crackers', 'Butter', 'Sugar', 'Eggs', 'Lemon', 'Sour cream'],
+    'Make crust, prepare filling, bake until set, chill thoroughly.',
+    65,
+    'desserts',
+    'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800',
+    '{"calories": 400, "protein": "8g", "carbs": "38g", "fat": "24g", "fiber": "1g"}'::jsonb,
+    (SELECT id FROM profiles LIMIT 1)
+  );
+
+-- Additional Snacks
+INSERT INTO recipes (title, description, ingredients, instructions, cooking_time, category, image_url, nutritional_info, author_id)
+VALUES
+  (
+    'Bruschetta',
+    'Italian appetizer with fresh tomatoes and basil on toasted bread',
+    ARRAY['Baguette', 'Tomatoes', 'Basil', 'Garlic', 'Olive oil', 'Balsamic vinegar'],
+    'Toast bread, prepare tomato mixture, assemble and serve.',
     20,
     'snacks',
-    'https://images.unsplash.com/photo-1536591375315-4c2b0c55d7f9?w=800',
-    '{"calories": 180, "protein": "6g", "carbs": "8g", "fat": "15g", "fiber": "3g"}'::jsonb,
+    'https://images.unsplash.com/photo-1572695151647-088a0b614326?w=800',
+    '{"calories": 180, "protein": "4g", "carbs": "24g", "fat": "8g", "fiber": "2g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   ),
-  -- Add 19 more snack recipes...
   (
-    'Hummus',
-    'Creamy chickpea dip with tahini and olive oil',
-    ARRAY['Chickpeas', 'Tahini', 'Olive oil', 'Lemon juice', 'Garlic', 'Cumin'],
-    'Blend all ingredients until smooth. Serve with pita bread.',
-    15,
+    'Sweet and Spicy Popcorn',
+    'Homemade popcorn with a blend of sweet and spicy seasonings',
+    ARRAY['Popcorn kernels', 'Butter', 'Sugar', 'Chili powder', 'Salt', 'Cayenne'],
+    'Pop corn, toss with melted butter and seasoning mixture.',
+    10,
     'snacks',
-    'https://images.unsplash.com/photo-1585675100414-add2e465a136?w=800',
-    '{"calories": 150, "protein": "5g", "carbs": "18g", "fat": "8g", "fiber": "4g"}'::jsonb,
+    'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=800',
+    '{"calories": 140, "protein": "2g", "carbs": "18g", "fat": "7g", "fiber": "3g"}'::jsonb,
     (SELECT id FROM profiles LIMIT 1)
   );
-

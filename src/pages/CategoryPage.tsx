@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, ChefHat } from "lucide-react";
+import { Heart, ChefHat, WhatsApp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
@@ -148,6 +148,18 @@ const CategoryPage = () => {
     }
   };
 
+  const handleShare = async (recipeId: string) => {
+    try {
+      const shareUrl = `${window.location.origin}/recipe/${recipeId}`;
+      const whatsappUrl = `https://wa.me/?text=Check out this recipe! ${encodeURIComponent(shareUrl)}`;
+      window.open(whatsappUrl, '_blank');
+      toast.success("Opening WhatsApp to share recipe");
+    } catch (error) {
+      console.error("Error sharing recipe:", error);
+      toast.error("Failed to share recipe");
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center items-center h-screen">Loading...</div>;
   }
@@ -213,6 +225,16 @@ const CategoryPage = () => {
                         }}
                       >
                         <Heart className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShare(recipe.id);
+                        }}
+                      >
+                        <WhatsApp className="h-4 w-4" />
                       </Button>
                     </div>
                   </CardContent>
