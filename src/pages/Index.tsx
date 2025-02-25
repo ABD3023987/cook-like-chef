@@ -198,15 +198,27 @@ const Index = () => {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-80" align="end">
-                  <div className="flex items-center space-x-4">
-                    <Avatar className="w-16 h-16">
-                      <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="Balaji" />
-                      <AvatarFallback>BA</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h4 className="font-semibold text-lg">Balaji</h4>
-                      <p className="text-sm text-gray-500">Cookbook Creator</p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <Avatar className="w-16 h-16">
+                        <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="Balaji" />
+                        <AvatarFallback>BA</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <h4 className="font-semibold text-lg">Balaji</h4>
+                        <p className="text-sm text-gray-500">Cookbook Creator</p>
+                      </div>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setPopoverOpen(false);
+                        navigate('/about');
+                      }}
+                    >
+                      Go
+                    </Button>
                   </div>
                 </PopoverContent>
               </Popover>
