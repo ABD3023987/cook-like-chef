@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, WhatsApp } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2 } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -259,7 +259,7 @@ const Index = () => {
                                   className="h-8 w-8 p-0"
                                   onClick={() => handleShare(saved.recipes.id)}
                                 >
-                                  <WhatsApp className="h-4 w-4" />
+                                  <Share2 className="h-4 w-4" />
                                 </Button>
                                 <Button
                                   variant="ghost"
