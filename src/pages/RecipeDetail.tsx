@@ -139,27 +139,23 @@ const RecipeDetail = () => {
   };
 
   const fetchRecipeVideo = async () => {
+    if (!id) return;
+    
     try {
-      // Type assertion to handle the fact that recipe_videos might not be recognized yet
-      type RecipeVideosTable = {
-        id: string;
-        recipe_id: string;
-        video_url: string;
-        title: string;
-        description: string | null;
-        created_at: string;
-      };
-
+      // We use raw query to work around TypeScript not knowing about our new table yet
       const { data, error } = await supabase
-        .from("recipe_videos")
-        .select("*")
-        .eq("recipe_id", id)
+        .from('recipe_videos')
+        .select('*')
+        .eq('recipe_id', id)
         .maybeSingle();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Error fetching recipe video:", error);
+        return;
+      }
       
       if (data) {
-        setRecipeVideo(data as unknown as RecipeVideo);
+        setRecipeVideo(data as RecipeVideo);
       }
     } catch (error) {
       console.error("Error fetching recipe video:", error);
