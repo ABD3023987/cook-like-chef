@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,8 @@ import {
   Share2, 
   Instagram, 
   Send,
-  MessageCircle
+  MessageCircle,
+  Play
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -20,6 +22,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface NutritionalInfo {
   calories: number;
@@ -58,11 +67,23 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
     typeof (info as any).fiber === 'string';
 };
 
+// Mock video data mapping recipe IDs to YouTube video IDs
+const recipeVideos: Record<string, string> = {
+  // Default videos for common recipes
+  "default": "JWIcbLVrUYI", // Generic cooking video
+  "vegetarian": "hNoET5NzYxM", // Vegetarian recipes
+  "non_vegetarian": "W5cx_c11bXo", // Non-vegetarian recipes
+  "desserts": "qB8H9YL2zG4", // Dessert recipes
+  "beverages": "8YBUqVzr9Dk", // Beverage recipes
+  "snacks": "5NMJvKTC9i8", // Snack recipes
+};
+
 const RecipeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     fetchRecipe();
@@ -102,6 +123,23 @@ const RecipeDetail = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getVideoId = () => {
+    if (!recipe) return recipeVideos.default;
+    
+    // Check if we have a specific video for this recipe ID
+    if (recipeVideos[recipe.id]) {
+      return recipeVideos[recipe.id];
+    }
+    
+    // Fallback to category-specific videos
+    if (recipeVideos[recipe.category]) {
+      return recipeVideos[recipe.category];
+    }
+    
+    // Final fallback to default video
+    return recipeVideos.default;
   };
 
   const shareRecipe = async (platform: string) => {
@@ -217,13 +255,40 @@ const RecipeDetail = () => {
         </Button>
 
         <Card className="overflow-hidden bg-white dark:bg-gray-800">
-          {recipe.image_url && (
-            <img
-              src={recipe.image_url}
-              alt={recipe.title}
-              className="w-full h-96 object-cover"
-            />
-          )}
+          <div className="relative">
+            {recipe.image_url && (
+              <img
+                src={recipe.image_url}
+                alt={recipe.title}
+                className="w-full h-96 object-cover"
+              />
+            )}
+            <Dialog open={videoOpen} onOpenChange={setVideoOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  className="absolute bottom-4 right-4 bg-red-600 hover:bg-red-700 text-white"
+                  size="sm"
+                >
+                  <Play className="mr-2 h-4 w-4" /> How to Make
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[800px]">
+                <DialogHeader>
+                  <DialogTitle>How to Make: {recipe.title}</DialogTitle>
+                </DialogHeader>
+                <div className="aspect-video mt-2">
+                  <iframe
+                    className="w-full h-full"
+                    src={`https://www.youtube.com/embed/${getVideoId()}`}
+                    title={`How to make ${recipe.title}`}
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  ></iframe>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-3xl text-gray-900 dark:text-white">{recipe.title}</CardTitle>
@@ -275,7 +340,7 @@ const RecipeDetail = () => {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold mb-2">Cooking Time</h3>
+              <h3 className="text-xl font-semibold mb-2">Processing Time</h3>
               <p className="text-gray-600">{recipe.cooking_time} minutes</p>
             </div>
 

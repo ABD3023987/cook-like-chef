@@ -30,15 +30,6 @@ const About = () => {
         
         <div className="space-y-8">
           <section>
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Our Mission</h2>
-            <p className="text-gray-600">
-              Cook Book is dedicated to making cooking accessible and enjoyable for everyone. 
-              We believe that good food brings people together and that anyone can become 
-              a great cook with the right recipes and guidance.
-            </p>
-          </section>
-
-          <section>
             <h2 className="text-2xl font-semibold text-gray-800 mb-4">What We Offer</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white p-6 rounded-lg shadow-sm">
