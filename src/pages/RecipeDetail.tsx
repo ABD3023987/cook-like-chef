@@ -13,7 +13,7 @@ import {
   MessageCircle,
   Play
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, RecipeVideo } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
 import {
@@ -52,14 +52,6 @@ interface Recipe {
   nutritional_info: NutritionalInfo;
   author_id: string;
   created_at: string;
-}
-
-interface RecipeVideo {
-  id: string;
-  recipe_id: string;
-  video_url: string;
-  title: string;
-  description: string;
 }
 
 const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
@@ -148,6 +140,16 @@ const RecipeDetail = () => {
 
   const fetchRecipeVideo = async () => {
     try {
+      // Type assertion to handle the fact that recipe_videos might not be recognized yet
+      type RecipeVideosTable = {
+        id: string;
+        recipe_id: string;
+        video_url: string;
+        title: string;
+        description: string | null;
+        created_at: string;
+      };
+
       const { data, error } = await supabase
         .from("recipe_videos")
         .select("*")
@@ -157,7 +159,7 @@ const RecipeDetail = () => {
       if (error) throw error;
       
       if (data) {
-        setRecipeVideo(data);
+        setRecipeVideo(data as unknown as RecipeVideo);
       }
     } catch (error) {
       console.error("Error fetching recipe video:", error);
