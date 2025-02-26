@@ -68,14 +68,14 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
     typeof (info as any).fiber === 'string';
 };
 
-// Fallback video data in case database fetch fails
+// Working video IDs for various recipe categories
 const defaultVideos: Record<string, string> = {
-  "default": "JWIcbLVrUYI", // Generic cooking video
-  "vegetarian": "hNoET5NzYxM", // Vegetarian recipes
-  "non_vegetarian": "W5cx_c11bXo", // Non-vegetarian recipes
-  "desserts": "qB8H9YL2zG4", // Dessert recipes
-  "beverages": "8YBUqVzr9Dk", // Beverage recipes
-  "snacks": "5NMJvKTC9i8", // Snack recipes
+  "default": "GHZ7-_JkwG0", // Generic cooking video
+  "vegetarian": "iKMI1xkU_oo", // Vegetarian recipes
+  "non_vegetarian": "0lsP8S2FAm4", // Non-vegetarian recipes
+  "desserts": "zOC3jzWxHqU", // Dessert recipes
+  "beverages": "Hm1o4tLDzys", // Beverage recipes
+  "snacks": "QTDdBJGv5Yg", // Snack recipes
 };
 
 const RecipeDetail = () => {
@@ -168,6 +168,20 @@ const RecipeDetail = () => {
   const getVideoId = (): string => {
     // First priority: use video from database
     if (recipeVideo && recipeVideo.video_url) {
+      // If it's a full URL, extract the video ID
+      if (recipeVideo.video_url.includes('youtube.com') || recipeVideo.video_url.includes('youtu.be')) {
+        const url = new URL(recipeVideo.video_url);
+        // Handle youtube.com/watch?v=VIDEO_ID format
+        if (url.hostname.includes('youtube.com') && url.pathname.includes('/watch')) {
+          return url.searchParams.get('v') || defaultVideos.default;
+        }
+        // Handle youtu.be/VIDEO_ID format
+        else if (url.hostname.includes('youtu.be')) {
+          return url.pathname.substring(1) || defaultVideos.default;
+        }
+        return defaultVideos.default;
+      }
+      // If it's just a video ID, use it directly
       return recipeVideo.video_url;
     }
     
