@@ -27,6 +27,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
 
@@ -53,6 +54,14 @@ interface Recipe {
   created_at: string;
 }
 
+interface RecipeVideo {
+  id: string;
+  recipe_id: string;
+  video_url: string;
+  title: string;
+  description: string;
+}
+
 const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
   if (typeof info !== 'object' || info === null || Array.isArray(info)) {
     return false;
@@ -67,9 +76,8 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
     typeof (info as any).fiber === 'string';
 };
 
-// Mock video data mapping recipe IDs to YouTube video IDs
-const recipeVideos: Record<string, string> = {
-  // Default videos for common recipes
+// Fallback video data in case database fetch fails
+const defaultVideos: Record<string, string> = {
   "default": "JWIcbLVrUYI", // Generic cooking video
   "vegetarian": "hNoET5NzYxM", // Vegetarian recipes
   "non_vegetarian": "W5cx_c11bXo", // Non-vegetarian recipes
@@ -82,11 +90,19 @@ const RecipeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [recipeVideo, setRecipeVideo] = useState<RecipeVideo | null>(null);
   const [loading, setLoading] = useState(true);
+  const [videoLoading, setVideoLoading] = useState(true);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
-    fetchRecipe();
+    if (id) {
+      fetchRecipe();
+      fetchRecipeVideo();
+    } else {
+      setLoading(false);
+      setVideoLoading(false);
+    }
   }, [id]);
 
   const fetchRecipe = async () => {
@@ -95,9 +111,14 @@ const RecipeDetail = () => {
         .from("recipes")
         .select("*")
         .eq("id", id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
+      
+      if (!data) {
+        toast.error("Recipe not found");
+        return;
+      }
 
       const defaultNutritionalInfo: NutritionalInfo = {
         calories: 0,
@@ -125,21 +146,40 @@ const RecipeDetail = () => {
     }
   };
 
-  const getVideoId = () => {
-    if (!recipe) return recipeVideos.default;
-    
-    // Check if we have a specific video for this recipe ID
-    if (recipeVideos[recipe.id]) {
-      return recipeVideos[recipe.id];
+  const fetchRecipeVideo = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("recipe_videos")
+        .select("*")
+        .eq("recipe_id", id)
+        .maybeSingle();
+
+      if (error) throw error;
+      
+      if (data) {
+        setRecipeVideo(data);
+      }
+    } catch (error) {
+      console.error("Error fetching recipe video:", error);
+      // Don't show error toast here, as we'll fall back to default videos
+    } finally {
+      setVideoLoading(false);
+    }
+  };
+
+  const getVideoId = (): string => {
+    // First priority: use video from database
+    if (recipeVideo && recipeVideo.video_url) {
+      return recipeVideo.video_url;
     }
     
-    // Fallback to category-specific videos
-    if (recipeVideos[recipe.category]) {
-      return recipeVideos[recipe.category];
+    // Second priority: fallback to category-specific default
+    if (recipe && defaultVideos[recipe.category]) {
+      return defaultVideos[recipe.category];
     }
     
-    // Final fallback to default video
-    return recipeVideos.default;
+    // Last resort: generic default
+    return defaultVideos.default;
   };
 
   const shareRecipe = async (platform: string) => {
@@ -268,13 +308,21 @@ const RecipeDetail = () => {
                 <Button 
                   className="absolute bottom-4 right-4 bg-red-600 hover:bg-red-700 text-white"
                   size="sm"
+                  disabled={videoLoading}
                 >
                   <Play className="mr-2 h-4 w-4" /> How to Make
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[800px]">
                 <DialogHeader>
-                  <DialogTitle>How to Make: {recipe.title}</DialogTitle>
+                  <DialogTitle>
+                    {recipeVideo?.title || `How to Make: ${recipe.title}`}
+                  </DialogTitle>
+                  {recipeVideo?.description && (
+                    <DialogDescription>
+                      {recipeVideo.description}
+                    </DialogDescription>
+                  )}
                 </DialogHeader>
                 <div className="aspect-video mt-2">
                   <iframe
