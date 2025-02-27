@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, ChefHat, Share2 } from "lucide-react";
+import { Heart, ChefHat, Share2, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
@@ -201,13 +201,25 @@ const CategoryPage = () => {
                   className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
                   onClick={() => navigate(`/recipe/${recipe.id}`)}
                 >
-                  {recipe.image_url && (
-                    <img
-                      src={recipe.image_url}
-                      alt={recipe.title}
-                      className="h-48 w-full object-cover"
-                    />
-                  )}
+                  <div className="relative">
+                    {recipe.image_url && (
+                      <img
+                        src={recipe.image_url}
+                        alt={recipe.title}
+                        className="h-48 w-full object-cover"
+                      />
+                    )}
+                    <Button 
+                      className="absolute bottom-2 right-2 bg-red-600 hover:bg-red-700 text-white"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/recipe/${recipe.id}`);
+                      }}
+                    >
+                      <Play className="mr-2 h-4 w-4" /> Watch
+                    </Button>
+                  </div>
                   <CardHeader>
                     <CardTitle>{recipe.title}</CardTitle>
                   </CardHeader>

@@ -13,7 +13,7 @@ import {
   MessageCircle,
   Play
 } from "lucide-react";
-import { supabase, RecipeVideo } from "@/integrations/supabase/client";
+import { supabase, RecipeVideo, extractYouTubeVideoId } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
 import {
@@ -71,11 +71,11 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
 // High-quality recipe videos inspired by Pinterest content
 const defaultVideos: Record<string, string> = {
   "default": "qyEdQFZOhm4", // General cooking techniques
-  "vegetarian": "to7kpGMf6Lo", // Tasty vegetarian recipes compilation
-  "non_vegetarian": "7Xr9BsjfW9c", // Chicken and meat recipes 
-  "desserts": "QncVx4vQKHA", // Easy dessert recipes
-  "beverages": "4gvoKYsqt9U", // Refreshing drinks and smoothies
-  "snacks": "xajb7F4idYA", // Quick and easy snack ideas
+  "vegetarian": "9L7LbVzCnQs", // Tasty vegetarian recipes compilation
+  "non_vegetarian": "BHcyuzXRqLs", // Chicken and meat recipes 
+  "desserts": "34gHJiKvux4", // Easy dessert recipes
+  "beverages": "Ua3ZHQ0OMDU", // Refreshing drinks and smoothies
+  "snacks": "K3tpXznEBJ0", // Quick and easy snack ideas
   "pasta": "NZj_-ycPn4c", // Pasta recipes
   "breakfast": "r8ZV-W1FZAQ", // Breakfast ideas
   "dinner": "S4JyAlgDG20", // Easy dinner recipes
@@ -149,7 +149,6 @@ const RecipeDetail = () => {
     if (!id) return;
     
     try {
-      // We use raw query to work around TypeScript not knowing about our new table yet
       const { data, error } = await supabase
         .from('recipe_videos')
         .select('*')
@@ -175,21 +174,10 @@ const RecipeDetail = () => {
   const getVideoId = (): string => {
     // First priority: use video from database
     if (recipeVideo && recipeVideo.video_url) {
-      // If it's a full URL, extract the video ID
-      if (recipeVideo.video_url.includes('youtube.com') || recipeVideo.video_url.includes('youtu.be')) {
-        const url = new URL(recipeVideo.video_url);
-        // Handle youtube.com/watch?v=VIDEO_ID format
-        if (url.hostname.includes('youtube.com') && url.pathname.includes('/watch')) {
-          return url.searchParams.get('v') || defaultVideos.default;
-        }
-        // Handle youtu.be/VIDEO_ID format
-        else if (url.hostname.includes('youtu.be')) {
-          return url.pathname.substring(1) || defaultVideos.default;
-        }
-        return defaultVideos.default;
+      const videoId = extractYouTubeVideoId(recipeVideo.video_url);
+      if (videoId) {
+        return videoId;
       }
-      // If it's just a video ID, use it directly
-      return recipeVideo.video_url;
     }
     
     // Second priority: fallback to category-specific default

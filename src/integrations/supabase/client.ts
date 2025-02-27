@@ -20,3 +20,37 @@ export type RecipeVideo = {
   description: string | null;
   created_at: string;
 };
+
+// Helper function to extract YouTube video ID from various URL formats
+export const extractYouTubeVideoId = (url: string): string | null => {
+  try {
+    // If the url is already a video ID (just alphanumeric characters)
+    if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
+      return url;
+    }
+    
+    // Handle youtube.com/watch?v=VIDEO_ID format
+    if (url.includes('youtube.com/watch')) {
+      const urlObj = new URL(url);
+      return urlObj.searchParams.get('v');
+    }
+    
+    // Handle youtu.be/VIDEO_ID format
+    if (url.includes('youtu.be/')) {
+      const urlObj = new URL(url);
+      return urlObj.pathname.substring(1);
+    }
+    
+    // Handle youtube.com/embed/VIDEO_ID format
+    if (url.includes('youtube.com/embed/')) {
+      const urlObj = new URL(url);
+      return urlObj.pathname.split('/').pop() || null;
+    }
+    
+    // If format is not recognized, return null
+    return null;
+  } catch (error) {
+    console.error("Error extracting YouTube video ID:", error);
+    return null;
+  }
+};
