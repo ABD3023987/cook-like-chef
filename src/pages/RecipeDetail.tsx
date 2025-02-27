@@ -380,4 +380,97 @@ const RecipeDetail = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48 bg-white dark:bg-gray-800">
                     <DropdownMenuItem onClick={() => shareRecipe('whatsapp')} className="cursor-pointer">
-                      <MessageCircle className="mr-2 h-4 w-4
+                      <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => shareRecipe('instagram')} className="cursor-pointer">
+                      <Instagram className="mr-2 h-4 w-4" /> Instagram
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => shareRecipe('telegram')} className="cursor-pointer">
+                      <Send className="mr-2 h-4 w-4" /> Telegram
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => shareRecipe('default')} className="cursor-pointer">
+                      <Share2 className="mr-2 h-4 w-4" /> Copy Link
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="prose dark:prose-invert max-w-none">
+              <p className="text-gray-700 dark:text-gray-300 mb-6">{recipe.description}</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                  <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Details</h3>
+                  <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Cooking Time:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.cooking_time} minutes</span>
+                    </div>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Category:</span>
+                      <span className="font-medium text-gray-900 dark:text-white capitalize">{recipe.category}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600 dark:text-gray-400">Date Added:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">
+                        {new Date(recipe.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div>
+                  <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Nutritional Info</h3>
+                  <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Calories:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.calories} kcal</span>
+                    </div>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Protein:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.protein}</span>
+                    </div>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Carbs:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.carbs}</span>
+                    </div>
+                    <div className="flex justify-between mb-2">
+                      <span className="text-gray-600 dark:text-gray-400">Fat:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.fat}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600 dark:text-gray-400">Fiber:</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.fiber}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-8">
+                <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Ingredients</h3>
+                <ul className="list-disc pl-5 space-y-2 text-gray-700 dark:text-gray-300">
+                  {recipe.ingredients.map((ingredient, index) => (
+                    <li key={index}>{ingredient}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Instructions</h3>
+                <div className="space-y-4 text-gray-700 dark:text-gray-300">
+                  {recipe.instructions.split("\n\n").map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default RecipeDetail;
