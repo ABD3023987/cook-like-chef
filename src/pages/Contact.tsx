@@ -35,7 +35,7 @@ const Contact = () => {
               <Mail className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Email</h3>
-                <p className="text-gray-600">support@cookbook.com</p>
+                <p className="text-gray-600">balajiparvathi13@gmail.com</p>
               </div>
             </div>
 
@@ -43,7 +43,7 @@ const Contact = () => {
               <Phone className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Phone</h3>
-                <p className="text-gray-600">+1 (555) 123-4567</p>
+                <p className="text-gray-600">+91 9092157699</p>
               </div>
             </div>
 
@@ -52,9 +52,9 @@ const Contact = () => {
               <div>
                 <h3 className="text-lg font-semibold">Address</h3>
                 <p className="text-gray-600">
-                  123 Recipe Street<br />
-                  Culinary Town, CT 06510<br />
-                  United States
+                  39/3, Baratheeswarar Colony<br />
+                  Choolaimedu, Chennai-600025<br />
+                  Tamilnadu, India
                 </p>
               </div>
             </div>

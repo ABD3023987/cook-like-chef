@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -201,7 +202,7 @@ const Index = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <Avatar className="w-16 h-16">
-                        <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="Balaji" />
+                        <AvatarImage src="/lovable-uploads/c1f31b7c-452d-4ac4-964f-2d764196b22c.png" alt="Balaji" />
                         <AvatarFallback>BA</AvatarFallback>
                       </Avatar>
                       <div>
@@ -426,7 +427,7 @@ const Index = () => {
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex-shrink-0">
               <Avatar className="w-32 h-32 border-4 border-orange-500">
-                <AvatarImage src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop" alt="BALAJI" />
+                <AvatarImage src="/lovable-uploads/c1f31b7c-452d-4ac4-964f-2d764196b22c.png" alt="BALAJI" />
                 <AvatarFallback>BA</AvatarFallback>
               </Avatar>
             </div>
