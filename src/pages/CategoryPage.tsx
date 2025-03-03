@@ -20,8 +20,9 @@ interface Recipe {
   nutritional_info: Json;
 }
 
-interface PageParams {
-  category: string;
+// Modified to match React Router's expected type
+type PageParams = {
+  category?: string;
 }
 
 const CATEGORY_TITLES: { [key: string]: string } = {
@@ -124,10 +125,11 @@ const CategoryPage = () => {
     if (!category) return;
     
     try {
+      // Type assertion to ensure category is one of the valid enum values
       const { data, error } = await supabase
         .from('recipes')
         .select('*')
-        .eq('category', category);
+        .eq('category', category as "vegetarian" | "non_vegetarian" | "beverages" | "desserts" | "snacks");
       
       if (error) throw error;
       setRecipes(data as Recipe[] || []);
