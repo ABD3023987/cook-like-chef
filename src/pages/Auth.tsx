@@ -59,7 +59,7 @@ const Auth = () => {
     try {
       if (mode === "signup") {
         // For signup, include phone_number in the metadata
-        const { error } = await supabase.auth.signUp({
+        const { data: signUpData, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -72,21 +72,22 @@ const Auth = () => {
         
         if (error) throw error;
         
-        // After successful signup, we explicitly update the profiles table
-        // This is a fallback in case the trigger doesn't work correctly
-        const { data: { user } } = await supabase.auth.getUser();
-        
-        if (user) {
+        // After successful signup, explicitly update the profiles table
+        // This is needed to ensure phone_number is saved correctly
+        if (signUpData.user) {
           const { error: profileError } = await supabase
             .from('profiles')
             .upsert({
-              id: user.id,
+              id: signUpData.user.id,
               username: fullName,
               phone_number: phoneNumber
             }, { onConflict: 'id' });
             
           if (profileError) {
             console.error("Error updating profile:", profileError);
+            toast.error("Failed to save your profile information");
+          } else {
+            console.log("Profile updated successfully with phone number:", phoneNumber);
           }
         }
         
@@ -218,6 +219,9 @@ const Auth = () => {
                           placeholder="e.g. +1234567890"
                           required
                         />
+                        <p className="mt-1 text-xs text-gray-500">
+                          Please include your country code (e.g., +1 for US)
+                        </p>
                       </div>
                     </>
                   )}

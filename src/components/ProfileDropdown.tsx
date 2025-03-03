@@ -40,7 +40,12 @@ export function ProfileDropdown() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const { data, error } = await supabase
+      // First, get the user metadata from auth
+      const { data: userData } = await supabase.auth.getUser();
+      const userMetadata = userData?.user?.user_metadata;
+      
+      // Then get the profile data from the profiles table
+      const { data: profileData, error } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', session.user.id)
@@ -49,11 +54,15 @@ export function ProfileDropdown() {
       if (error) throw error;
       
       // Add debug log to see what's coming from the database
-      console.log("Profile data from database:", data);
+      console.log("Profile data from database:", profileData);
+      console.log("User metadata from auth:", userMetadata);
       
+      // Merge data from both sources, prioritizing profile data
       setProfile({
-        ...data,
-        email: session.user.email
+        ...profileData,
+        email: session.user.email,
+        // Use phone_number from profile if available, otherwise try to get it from metadata
+        phone_number: profileData?.phone_number || userMetadata?.phone_number || null
       });
     } catch (error) {
       console.error('Error fetching profile:', error);
