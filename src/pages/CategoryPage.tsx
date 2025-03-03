@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, ChefHat, Share2, Play } from "lucide-react";
+import { Heart, ChefHat, Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
@@ -51,6 +51,22 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
     typeof (info as any).carbs === 'string' &&
     typeof (info as any).fat === 'string' &&
     typeof (info as any).fiber === 'string';
+};
+
+// Helper function to provide fallback image if the original is not available
+const getValidImageUrl = (url: string | null): string => {
+  if (!url) return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800"; // Default food image
+  
+  // List of fallback images by category
+  const fallbackImages = {
+    vegetarian: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
+    non_vegetarian: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=800",
+    beverages: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800",
+    desserts: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800",
+    snacks: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=800"
+  };
+  
+  return url;
 };
 
 const CategoryPage = () => {
@@ -204,21 +220,18 @@ const CategoryPage = () => {
                   <div className="relative">
                     {recipe.image_url && (
                       <img
-                        src={recipe.image_url}
+                        src={getValidImageUrl(recipe.image_url)}
                         alt={recipe.title}
                         className="h-48 w-full object-cover"
+                        onError={(e) => {
+                          // If image fails to load, replace with fallback image
+                          const target = e.target as HTMLImageElement;
+                          console.log(`Image failed to load: ${target.src}`);
+                          target.onerror = null; // Prevent infinite loop
+                          target.src = `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800`;
+                        }}
                       />
                     )}
-                    <Button 
-                      className="absolute bottom-2 right-2 bg-red-600 hover:bg-red-700 text-white"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/recipe/${recipe.id}`);
-                      }}
-                    >
-                      <Play className="mr-2 h-4 w-4" /> Watch
-                    </Button>
                   </div>
                   <CardHeader>
                     <CardTitle>{recipe.title}</CardTitle>

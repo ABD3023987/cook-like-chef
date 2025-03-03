@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,19 @@ const ExploreRecipes = () => {
     }
   };
 
+  // Helper function to handle image errors and provide fallbacks
+  const getImageFallback = (category: string): string => {
+    const fallbacks = {
+      vegetarian: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
+      non_vegetarian: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=800",
+      beverages: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800",
+      desserts: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800",
+      snacks: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=800"
+    };
+    
+    return fallbacks[category as keyof typeof fallbacks] || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800";
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white shadow-sm sticky top-0 z-50">
@@ -119,6 +133,13 @@ const ExploreRecipes = () => {
                       src={recipe.image_url}
                       alt={recipe.title}
                       className="h-48 w-full object-cover"
+                      onError={(e) => {
+                        // If image fails to load, replace with category-specific fallback
+                        const target = e.target as HTMLImageElement;
+                        console.log(`Image failed to load: ${target.src}`);
+                        target.onerror = null; // Prevent infinite loop
+                        target.src = getImageFallback(recipe.category);
+                      }}
                     />
                   )}
                 </div>
