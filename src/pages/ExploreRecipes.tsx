@@ -1,9 +1,8 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChefHat, Heart, Search, Play } from "lucide-react";
+import { ChefHat, Heart, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -73,7 +72,6 @@ const ExploreRecipes = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation Bar */}
       <nav className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
@@ -123,19 +121,6 @@ const ExploreRecipes = () => {
                       className="h-48 w-full object-cover"
                     />
                   )}
-                  <Button 
-                    className="absolute bottom-2 right-2 bg-red-600 hover:bg-red-700 text-white"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/recipe/${recipe.id}`);
-                      // We'll open the video dialog on the next page by passing a state
-                      // but since this is just a visual enhancement, we'll handle that
-                      // when the user clicks the button and navigates to the detail page
-                    }}
-                  >
-                    <Play className="mr-2 h-4 w-4" /> Watch
-                  </Button>
                 </div>
                 <CardHeader>
                   <CardTitle>{recipe.title}</CardTitle>

@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +14,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 
 interface SavedRecipe {
   id: string;
@@ -32,6 +40,8 @@ const Index = () => {
   const [emailError, setEmailError] = useState("");
   const [isLongPressing, setIsLongPressing] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchResults, setSearchResults] = useState<{id: string, title: string, category: string}[]>([]);
 
   const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
     queryKey: ['saved-recipes'],
@@ -173,6 +183,26 @@ const Index = () => {
     { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", path: "/category/desserts" },
     { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", path: "/category/snacks" },
   ];
+
+  const performSearch = async (searchTerm: string) => {
+    if (!searchTerm.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    
+    try {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('id, title, category')
+        .ilike('title', `%${searchTerm}%`)
+        .limit(8);
+        
+      if (error) throw error;
+      setSearchResults(data || []);
+    } catch (error) {
+      console.error("Error searching recipes:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1543353071-087092ec393a?w=1000&auto=format')] bg-fixed bg-cover">
@@ -318,6 +348,62 @@ const Index = () => {
             <p className="mt-3 max-w-md mx-auto text-base text-gray-100 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
               Discover delicious recipes from around the world. Save your favorites and create your own collection.
             </p>
+            
+            <div className="mt-8 relative max-w-lg mx-auto">
+              <div className="flex gap-2">
+                <div className="relative flex-grow">
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-between bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
+                    onClick={() => setSearchOpen(true)}
+                  >
+                    <div className="flex items-center">
+                      <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+                      <span>Search recipes...</span>
+                    </div>
+                    <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                      <span className="text-xs">⌘</span>K
+                    </kbd>
+                  </Button>
+                </div>
+                <Button 
+                  onClick={() => navigate("/explore")}
+                  className="bg-orange-500 hover:bg-orange-600 text-white"
+                >
+                  Explore
+                </Button>
+              </div>
+              
+              <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
+                <CommandInput 
+                  placeholder="Search for recipes..." 
+                  onValueChange={performSearch}
+                />
+                <CommandList>
+                  <CommandEmpty>No recipes found.</CommandEmpty>
+                  {searchResults.length > 0 && (
+                    <CommandGroup heading="Recipes">
+                      {searchResults.map(recipe => (
+                        <CommandItem 
+                          key={recipe.id}
+                          onSelect={() => {
+                            navigate(`/recipe/${recipe.id}`);
+                            setSearchOpen(false);
+                          }}
+                        >
+                          <div className="flex items-center">
+                            {recipe.title}
+                            <span className="ml-2 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full capitalize">
+                              {recipe.category}
+                            </span>
+                          </div>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  )}
+                </CommandList>
+              </CommandDialog>
+            </div>
           </div>
         </div>
       </div>
