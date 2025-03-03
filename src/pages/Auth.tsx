@@ -58,6 +58,7 @@ const Auth = () => {
 
     try {
       if (mode === "signup") {
+        // For signup, include phone_number in the metadata
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -68,7 +69,27 @@ const Auth = () => {
             },
           },
         });
+        
         if (error) throw error;
+        
+        // After successful signup, we explicitly update the profiles table
+        // This is a fallback in case the trigger doesn't work correctly
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (user) {
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .upsert({
+              id: user.id,
+              username: fullName,
+              phone_number: phoneNumber
+            }, { onConflict: 'id' });
+            
+          if (profileError) {
+            console.error("Error updating profile:", profileError);
+          }
+        }
+        
         toast.success("Registration successful! Please check your email to verify your account.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -194,6 +215,7 @@ const Auth = () => {
                           id="phoneNumber"
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
+                          placeholder="e.g. +1234567890"
                           required
                         />
                       </div>

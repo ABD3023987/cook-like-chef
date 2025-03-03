@@ -48,6 +48,9 @@ export function ProfileDropdown() {
 
       if (error) throw error;
       
+      // Add debug log to see what's coming from the database
+      console.log("Profile data from database:", data);
+      
       setProfile({
         ...data,
         email: session.user.email
