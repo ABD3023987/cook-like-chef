@@ -1,11 +1,12 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChefHat, Heart, Search } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { ChefHat, Heart, Search, Clock, Loader2, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Recipe {
   id: string;
@@ -20,14 +21,33 @@ const ExploreRecipes = () => {
   const navigate = useNavigate();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
   useEffect(() => {
     fetchRecipes();
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (debouncedSearchQuery !== "") {
+      searchRecipes(debouncedSearchQuery);
+    } else if (debouncedSearchQuery === "") {
+      fetchRecipes();
+    }
+  }, [debouncedSearchQuery]);
+
   const fetchRecipes = async () => {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         .from("recipes")
         .select("*")
@@ -43,10 +63,26 @@ const ExploreRecipes = () => {
     }
   };
 
-  const filteredRecipes = recipes.filter(recipe =>
-    recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    recipe.description?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const searchRecipes = async (query: string) => {
+    if (!query.trim()) return;
+    
+    try {
+      setSearching(true);
+      const { data, error } = await supabase
+        .from("recipes")
+        .select("*")
+        .ilike("title", `%${query}%`)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setRecipes(data || []);
+    } catch (error) {
+      console.error("Error searching recipes:", error);
+      toast.error("Failed to search recipes");
+    } finally {
+      setSearching(false);
+    }
+  };
 
   const saveRecipe = async (recipeId: string) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -71,17 +107,13 @@ const ExploreRecipes = () => {
     }
   };
 
-  // Enhanced helper function to get more relevant images based on recipe title and category
   const getRecipeImage = (recipe: Recipe): string => {
-    // If there's already a valid image URL, use it
     if (recipe.image_url && !recipe.image_url.includes("unsplash")) {
       return recipe.image_url;
     }
     
-    // Title-based specific image matches for common recipes
     const titleLower = recipe.title.toLowerCase();
     
-    // Specific mappings for common recipe titles
     if (titleLower.includes("pasta") || titleLower.includes("spaghetti")) {
       return "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800";
     } else if (titleLower.includes("pizza")) {
@@ -118,7 +150,6 @@ const ExploreRecipes = () => {
       return "https://images.unsplash.com/photo-1633436374961-09b92742047f?w=800";
     }
     
-    // Category-based fallbacks if no specific title match
     const fallbacks = {
       vegetarian: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
       non_vegetarian: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=800",
@@ -129,6 +160,24 @@ const ExploreRecipes = () => {
     
     return fallbacks[recipe.category as keyof typeof fallbacks] || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800";
   };
+
+  const RecipeCardSkeleton = () => (
+    <Card className="overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+      <Skeleton className="h-48 w-full" />
+      <CardHeader>
+        <Skeleton className="h-6 w-3/4 mb-2" />
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-4 w-full mb-2" />
+        <Skeleton className="h-4 w-5/6 mb-2" />
+        <Skeleton className="h-4 w-4/6 mb-6" />
+        <div className="flex justify-between items-center">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+        </div>
+      </CardContent>
+    </Card>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -152,65 +201,102 @@ const ExploreRecipes = () => {
         <div className="flex flex-col md:flex-row justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 md:mb-0">Explore All Recipes</h1>
           <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search recipes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-white"
-            />
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search recipes..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:text-white"
+              />
+              {searching && (
+                <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-orange-500 animate-spin" size={18} />
+              )}
+            </div>
+            
+            {searchQuery && (
+              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center">
+                <Info size={12} className="mr-1" />
+                {searching 
+                  ? "Searching..." 
+                  : recipes.length > 0 
+                    ? `Found ${recipes.length} recipe${recipes.length !== 1 ? 's' : ''}` 
+                    : "No recipes found"
+                }
+              </div>
+            )}
           </div>
         </div>
 
         {loading ? (
-          <div className="text-center py-8 dark:text-white">Loading...</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(9)].map((_, index) => (
+              <RecipeCardSkeleton key={index} />
+            ))}
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredRecipes.map((recipe) => (
+            {recipes.length > 0 ? recipes.map((recipe) => (
               <Card 
                 key={recipe.id} 
-                className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:border-gray-700"
+                className="overflow-hidden hover:shadow-lg transition-all cursor-pointer dark:bg-gray-800 dark:border-gray-700 transform hover:-translate-y-1 duration-200"
                 onClick={() => navigate(`/recipe/${recipe.id}`)}
               >
                 <div className="relative">
                   <img
                     src={recipe.image_url || getRecipeImage(recipe)}
                     alt={recipe.title}
-                    className="h-48 w-full object-cover"
+                    className="h-48 w-full object-cover transition-transform hover:scale-105 duration-500"
                     onError={(e) => {
-                      // If image fails to load, replace with category-specific fallback
                       const target = e.target as HTMLImageElement;
                       console.log(`Image failed to load: ${target.src}`);
-                      target.onerror = null; // Prevent infinite loop
+                      target.onerror = null;
                       target.src = getRecipeImage(recipe);
                     }}
                   />
+                  <Badge 
+                    className="absolute top-2 right-2 capitalize bg-orange-500/90 hover:bg-orange-600"
+                  >
+                    {recipe.category}
+                  </Badge>
                 </div>
-                <CardHeader>
-                  <CardTitle className="dark:text-white">{recipe.title}</CardTitle>
+                <CardHeader className="pb-2">
+                  <CardTitle className="dark:text-white text-xl">{recipe.title}</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-500 dark:text-gray-400 mb-4">{recipe.description}</p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
-                      Cooking time: {recipe.cooking_time} mins
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="dark:border-gray-600 dark:hover:bg-gray-700"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        saveRecipe(recipe.id);
-                      }}
-                    >
-                      <Heart className="h-4 w-4 dark:text-gray-400" />
-                    </Button>
+                <CardContent className="pb-3">
+                  <p className="text-gray-500 dark:text-gray-400 line-clamp-2 mb-3 text-sm">{recipe.description}</p>
+                  <div className="flex items-center text-gray-500 dark:text-gray-400 text-sm">
+                    <Clock className="h-4 w-4 mr-1" />
+                    <span>{recipe.cooking_time} mins</span>
                   </div>
                 </CardContent>
+                <CardFooter className="pt-0 flex justify-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="dark:border-gray-600 dark:hover:bg-gray-700 hover:bg-orange-50 hover:text-orange-500"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      saveRecipe(recipe.id);
+                    }}
+                  >
+                    <Heart className="h-4 w-4 mr-1" />
+                    Save
+                  </Button>
+                </CardFooter>
               </Card>
-            ))}
+            )) : (
+              <div className="col-span-3 py-12 text-center">
+                <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
+                  <Search className="h-10 w-10 text-gray-400" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white">No recipes found</h3>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  Try adjusting your search or explore other categories
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>
