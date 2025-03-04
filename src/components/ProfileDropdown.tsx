@@ -22,6 +22,7 @@ interface Profile {
   email?: string | null;
   avatar_url?: string | null;
   phone_number?: string | null;
+  full_name?: string | null;
 }
 
 export function ProfileDropdown() {
@@ -62,7 +63,9 @@ export function ProfileDropdown() {
         ...profileData,
         email: session.user.email,
         // Use phone_number from profile if available, otherwise try to get it from metadata
-        phone_number: profileData?.phone_number || userMetadata?.phone_number || null
+        phone_number: profileData?.phone_number || userMetadata?.phone_number || null,
+        // Get full_name from metadata
+        full_name: userMetadata?.full_name || null
       });
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -83,7 +86,8 @@ export function ProfileDropdown() {
 
   if (!mounted) return null;
 
-  const displayName = profile?.username || 'User';
+  // Display name priority: full_name > username > email > 'User'
+  const displayName = profile?.full_name || profile?.username || profile?.email?.split('@')[0] || 'User';
 
   return (
     <DropdownMenu>
