@@ -127,6 +127,13 @@ const Index = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchTerm, searchOpen]);
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && searchTerm.trim()) {
+      event.preventDefault();
+      performSearch(searchTerm);
+    }
+  };
+
   const handleRemoveFromSaved = async (savedRecipeId: string) => {
     try {
       const { error } = await supabase
@@ -411,8 +418,8 @@ const Index = () => {
                   value={searchTerm}
                   onValueChange={(value) => {
                     setSearchTerm(value);
-                    performSearch(value);
                   }}
+                  onKeyDown={handleKeyDown}
                   autoFocus
                 />
                 <CommandList>
@@ -424,7 +431,7 @@ const Index = () => {
                   )}
                   
                   {!isSearching && searchTerm && searchResults.length === 0 && (
-                    <CommandEmpty>No recipes found. Try a different search term.</CommandEmpty>
+                    <CommandEmpty>No recipes found. Try a different search term or press Enter to search.</CommandEmpty>
                   )}
                   
                   {searchResults.length > 0 && (
