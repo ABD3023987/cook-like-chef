@@ -1,8 +1,7 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2 } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2 } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,11 +90,10 @@ const Index = () => {
     };
   }, []);
 
-  // Updated search function with better feedback and error handling
   const performSearch = async (searchTerm: string) => {
     setSearchTerm(searchTerm);
     
-    if (!searchTerm.trim()) {
+    if (!searchTerm || !searchTerm.trim()) {
       setSearchResults([]);
       return;
     }
@@ -109,6 +107,7 @@ const Index = () => {
         .limit(8);
         
       if (error) throw error;
+      console.log("Search results:", data);
       setSearchResults(data || []);
     } catch (error) {
       console.error("Error searching recipes:", error);
@@ -118,9 +117,7 @@ const Index = () => {
     }
   };
 
-  // Effect to perform search when searchTerm changes
   useEffect(() => {
-    // Debounce search to avoid too many requests
     const delayDebounceFn = setTimeout(() => {
       if (searchOpen && searchTerm) {
         performSearch(searchTerm);
@@ -377,7 +374,10 @@ const Index = () => {
                   <Button 
                     variant="outline" 
                     className="w-full justify-between bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
-                    onClick={() => setSearchOpen(true)}
+                    onClick={() => {
+                      setSearchOpen(true);
+                      setSearchResults([]);
+                    }}
                   >
                     <div className="flex items-center">
                       <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
@@ -396,20 +396,38 @@ const Index = () => {
                 </Button>
               </div>
               
-              <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
+              <CommandDialog 
+                open={searchOpen} 
+                onOpenChange={(open) => {
+                  setSearchOpen(open);
+                  if (open) {
+                    setSearchTerm("");
+                    setSearchResults([]);
+                  }
+                }}
+              >
                 <CommandInput 
                   placeholder="Search for recipes..." 
                   value={searchTerm}
-                  onValueChange={setSearchTerm}
+                  onValueChange={(value) => {
+                    setSearchTerm(value);
+                    performSearch(value);
+                  }}
+                  autoFocus
                 />
                 <CommandList>
                   {isSearching && (
-                    <div className="py-6 text-center text-sm">
-                      Searching...
+                    <div className="py-6 text-center text-sm flex items-center justify-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Searching...</span>
                     </div>
                   )}
-                  <CommandEmpty>No recipes found.</CommandEmpty>
-                  {searchResults.length > 0 && !isSearching && (
+                  
+                  {!isSearching && searchTerm && searchResults.length === 0 && (
+                    <CommandEmpty>No recipes found. Try a different search term.</CommandEmpty>
+                  )}
+                  
+                  {searchResults.length > 0 && (
                     <CommandGroup heading="Recipes">
                       {searchResults.map(recipe => (
                         <CommandItem 
