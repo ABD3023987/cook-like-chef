@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -41,7 +42,9 @@ const Index = () => {
   const [isLongPressing, setIsLongPressing] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState<{id: string, title: string, category: string}[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
   const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
     queryKey: ['saved-recipes'],
@@ -87,6 +90,45 @@ const Index = () => {
       subscription.unsubscribe();
     };
   }, []);
+
+  // Updated search function with better feedback and error handling
+  const performSearch = async (searchTerm: string) => {
+    setSearchTerm(searchTerm);
+    
+    if (!searchTerm.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    
+    try {
+      setIsSearching(true);
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('id, title, category')
+        .ilike('title', `%${searchTerm}%`)
+        .limit(8);
+        
+      if (error) throw error;
+      setSearchResults(data || []);
+    } catch (error) {
+      console.error("Error searching recipes:", error);
+      toast.error("Search failed. Please try again.");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Effect to perform search when searchTerm changes
+  useEffect(() => {
+    // Debounce search to avoid too many requests
+    const delayDebounceFn = setTimeout(() => {
+      if (searchOpen && searchTerm) {
+        performSearch(searchTerm);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm, searchOpen]);
 
   const handleRemoveFromSaved = async (savedRecipeId: string) => {
     try {
@@ -177,32 +219,12 @@ const Index = () => {
   };
 
   const categories = [
-    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", path: "/category/vegetarian" },
-    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", path: "/category/non_vegetarian" },
-    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", path: "/category/beverages" },
-    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", path: "/category/desserts" },
-    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", path: "/category/snacks" },
+    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", textColor: "text-green-800", path: "/category/vegetarian" },
+    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", textColor: "text-red-800", path: "/category/non_vegetarian" },
+    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", textColor: "text-amber-800", path: "/category/beverages" },
+    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", textColor: "text-pink-800", path: "/category/desserts" },
+    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", textColor: "text-blue-800", path: "/category/snacks" },
   ];
-
-  const performSearch = async (searchTerm: string) => {
-    if (!searchTerm.trim()) {
-      setSearchResults([]);
-      return;
-    }
-    
-    try {
-      const { data, error } = await supabase
-        .from('recipes')
-        .select('id, title, category')
-        .ilike('title', `%${searchTerm}%`)
-        .limit(8);
-        
-      if (error) throw error;
-      setSearchResults(data || []);
-    } catch (error) {
-      console.error("Error searching recipes:", error);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1543353071-087092ec393a?w=1000&auto=format')] bg-fixed bg-cover">
@@ -377,11 +399,17 @@ const Index = () => {
               <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
                 <CommandInput 
                   placeholder="Search for recipes..." 
-                  onValueChange={performSearch}
+                  value={searchTerm}
+                  onValueChange={setSearchTerm}
                 />
                 <CommandList>
+                  {isSearching && (
+                    <div className="py-6 text-center text-sm">
+                      Searching...
+                    </div>
+                  )}
                   <CommandEmpty>No recipes found.</CommandEmpty>
-                  {searchResults.length > 0 && (
+                  {searchResults.length > 0 && !isSearching && (
                     <CommandGroup heading="Recipes">
                       {searchResults.map(recipe => (
                         <CommandItem 
@@ -391,8 +419,8 @@ const Index = () => {
                             setSearchOpen(false);
                           }}
                         >
-                          <div className="flex items-center">
-                            {recipe.title}
+                          <div className="flex items-center justify-between w-full">
+                            <span>{recipe.title}</span>
                             <span className="ml-2 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full capitalize">
                               {recipe.category}
                             </span>
@@ -423,15 +451,17 @@ const Index = () => {
           {categories.map((category) => (
             <Card 
               key={category.name} 
-              className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90"
+              className="hover:shadow-xl transition-all cursor-pointer backdrop-blur-sm bg-white/90 transform hover:-translate-y-1 border-2 border-transparent hover:border-orange-300"
               onClick={() => navigate(category.path)}
             >
               <CardContent className="p-6">
-                <div className={`${category.color} p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4`}>
-                  {category.icon}
+                <div className={`${category.color} p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4 shadow-md`}>
+                  <div className={category.textColor}>
+                    {category.icon}
+                  </div>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
-                <p className="mt-2 text-gray-500">
+                <h3 className={`text-xl font-semibold ${category.textColor}`}>{category.name}</h3>
+                <p className="mt-2 text-gray-600">
                   Explore our collection of {category.name.toLowerCase()} recipes
                 </p>
               </CardContent>
