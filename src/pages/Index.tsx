@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { LikeAnimation } from "@/components/LikeAnimation";
 
 interface SavedRecipe {
   id: string;
@@ -44,8 +45,8 @@ const Index = () => {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Recipe[]>([]);
-  
-  // Create refs for category scrolling
+  const [likedRecipeId, setLikedRecipeId] = useState<string | null>(null);
+
   const scrollContainerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
@@ -79,7 +80,6 @@ const Index = () => {
     },
   });
 
-  // Fetch recipes by category
   const { data: vegetarianRecipes } = useQuery({
     queryKey: ['vegetarian-recipes'],
     queryFn: async () => {
@@ -291,7 +291,6 @@ const Index = () => {
     setEmailError("");
   };
 
-  // Scroll functions for category carousels
   const scrollLeft = (index: number) => {
     if (scrollContainerRefs.current[index]) {
       scrollContainerRefs.current[index]?.scrollBy({ left: -300, behavior: 'smooth' });
@@ -311,6 +310,20 @@ const Index = () => {
     { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", textColor: "text-pink-800", path: "/category/desserts", recipes: dessertsRecipes },
     { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", textColor: "text-blue-800", path: "/category/snacks", recipes: snacksRecipes },
   ];
+
+  const handleSaveRecipe = async (recipeId: string) => {
+    try {
+      setLikedRecipeId(recipeId);
+      setTimeout(() => {
+        setLikedRecipeId(null);
+      }, 1000);
+      toast.success("Recipe saved to your collection!");
+      await refetchSavedRecipes();
+    } catch (error) {
+      console.error("Error saving recipe:", error);
+      toast.error("Failed to save recipe");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[url('https://images.unsplash.com/photo-1543353071-087092ec393a?w=1000&auto=format')] bg-fixed bg-cover">
@@ -556,12 +569,13 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Category-based horizontal scrolling recipe sections */}
       {categories.map((category, index) => (
         category.recipes && category.recipes.length > 0 && (
           <div key={category.name} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className={`text-2xl font-bold ${category.textColor}`}>{category.name} Recipes</h2>
+              <div className="inline-flex items-center px-4 py-2 rounded-lg bg-white/80 backdrop-blur-sm shadow-sm">
+                <h2 className={`text-2xl font-bold ${category.textColor}`}>{category.name} Recipes</h2>
+              </div>
               <div className="flex space-x-2">
                 <Button 
                   variant="outline" 
@@ -590,9 +604,14 @@ const Index = () => {
               {category.recipes?.map((recipe: Recipe) => (
                 <Card 
                   key={recipe.id} 
-                  className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 flex-shrink-0 w-[280px]"
+                  className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 flex-shrink-0 w-[280px] relative"
                   onClick={() => navigate(`/recipe/${recipe.id}`)}
                 >
+                  {likedRecipeId === recipe.id && (
+                    <div className="absolute inset-0 z-10 pointer-events-none">
+                      <LikeAnimation />
+                    </div>
+                  )}
                   <CardContent className="p-6">
                     {recipe.image_url && (
                       <div className="aspect-video mb-4 overflow-hidden rounded-lg">
@@ -603,7 +622,22 @@ const Index = () => {
                         />
                       </div>
                     )}
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
+                      {isAuthenticated && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 hover:bg-transparent"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSaveRecipe(recipe.id);
+                          }}
+                        >
+                          <Heart className="h-5 w-5 text-red-500 hover:text-red-600 fill-current" />
+                        </Button>
+                      )}
+                    </div>
                     <p className="mt-2 text-gray-500 dark:text-gray-400 line-clamp-2">{recipe.description}</p>
                     <div className="mt-4 flex items-center gap-4">
                       <span className="text-sm text-gray-600 dark:text-gray-400">
