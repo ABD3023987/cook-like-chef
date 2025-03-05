@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -68,21 +67,20 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
     typeof (info as any).fiber === 'string';
 };
 
-// High-quality recipe videos inspired by Pinterest content
 const defaultVideos: Record<string, string> = {
-  "default": "qyEdQFZOhm4", // General cooking techniques
-  "vegetarian": "9L7LbVzCnQs", // Tasty vegetarian recipes compilation
-  "non_vegetarian": "BHcyuzXRqLs", // Chicken and meat recipes 
-  "desserts": "34gHJiKvux4", // Easy dessert recipes
-  "beverages": "Ua3ZHQ0OMDU", // Refreshing drinks and smoothies
-  "snacks": "K3tpXznEBJ0", // Quick and easy snack ideas
-  "pasta": "NZj_-ycPn4c", // Pasta recipes
-  "breakfast": "r8ZV-W1FZAQ", // Breakfast ideas
-  "dinner": "S4JyAlgDG20", // Easy dinner recipes
-  "lunch": "c_zeqS0HhRY", // Lunch meal prep ideas
-  "salad": "to7kpGMf6Lo", // Fresh salad recipes
-  "soup": "to7kpGMf6Lo", // Homemade soup recipes
-  "healthy": "lSt96KFFgMA", // Healthy meal ideas
+  "default": "qyEdQFZOhm4",
+  "vegetarian": "9L7LbVzCnQs",
+  "non_vegetarian": "BHcyuzXRqLs",
+  "desserts": "34gHJiKvux4",
+  "beverages": "Ua3ZHQ0OMDU",
+  "snacks": "K3tpXznEBJ0",
+  "pasta": "NZj_-ycPn4c",
+  "breakfast": "r8ZV-W1FZAQ",
+  "dinner": "S4JyAlgDG20",
+  "lunch": "c_zeqS0HhRY",
+  "salad": "to7kpGMf6Lo",
+  "soup": "to7kpGMf6Lo",
+  "healthy": "lSt96KFFgMA",
 };
 
 const RecipeDetail = () => {
@@ -93,6 +91,7 @@ const RecipeDetail = () => {
   const [loading, setLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [isLikeAnimationVisible, setIsLikeAnimationVisible] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -172,7 +171,6 @@ const RecipeDetail = () => {
   };
 
   const getVideoId = (): string => {
-    // First priority: use video from database
     if (recipeVideo && recipeVideo.video_url) {
       const videoId = extractYouTubeVideoId(recipeVideo.video_url);
       if (videoId) {
@@ -180,12 +178,10 @@ const RecipeDetail = () => {
       }
     }
     
-    // Second priority: fallback to category-specific default
     if (recipe && recipe.category && defaultVideos[recipe.category.toLowerCase()]) {
       return defaultVideos[recipe.category.toLowerCase()];
     }
     
-    // Last resort: generic default
     return defaultVideos.default;
   };
 
@@ -233,6 +229,8 @@ const RecipeDetail = () => {
     }
 
     try {
+      setIsLikeAnimationVisible(true);
+      
       const { error } = await supabase
         .from("saved_recipes")
         .insert([
@@ -241,9 +239,14 @@ const RecipeDetail = () => {
 
       if (error) throw error;
       toast.success("Recipe saved successfully!");
+      
+      setTimeout(() => {
+        setIsLikeAnimationVisible(false);
+      }, 1000);
     } catch (error) {
       console.error("Error saving recipe:", error);
       toast.error("Failed to save recipe");
+      setIsLikeAnimationVisible(false);
     }
   };
 
@@ -301,7 +304,13 @@ const RecipeDetail = () => {
           Back
         </Button>
 
-        <Card className="overflow-hidden bg-white dark:bg-gray-800">
+        <Card className="overflow-hidden bg-white dark:bg-gray-800 relative">
+          {isLikeAnimationVisible && (
+            <div className="absolute inset-0 z-10 pointer-events-none">
+              <LikeAnimation />
+            </div>
+          )}
+          
           <div className="relative">
             {recipe.image_url && (
               <img
