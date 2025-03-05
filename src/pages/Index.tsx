@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2, Info } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,8 @@ interface Recipe {
   title: string;
   description?: string;
   category: string;
+  image_url?: string;
+  cooking_time?: number;
 }
 
 const Index = () => {
@@ -42,6 +44,9 @@ const Index = () => {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Recipe[]>([]);
+  
+  // Create refs for category scrolling
+  const scrollContainerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
     queryKey: ['saved-recipes'],
@@ -62,7 +67,7 @@ const Index = () => {
     enabled: isAuthenticated,
   });
 
-  const { data: recipes, isLoading } = useQuery({
+  const { data: featuredRecipes, isLoading: isFeaturedLoading } = useQuery({
     queryKey: ['featured-recipes'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -71,6 +76,72 @@ const Index = () => {
         .limit(6);
       if (error) throw error;
       return data;
+    },
+  });
+
+  // Fetch recipes by category
+  const { data: vegetarianRecipes } = useQuery({
+    queryKey: ['vegetarian-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('category', 'vegetarian')
+        .limit(8);
+      if (error) throw error;
+      return data as Recipe[];
+    },
+  });
+
+  const { data: nonVegetarianRecipes } = useQuery({
+    queryKey: ['non-vegetarian-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('category', 'non_vegetarian')
+        .limit(8);
+      if (error) throw error;
+      return data as Recipe[];
+    },
+  });
+
+  const { data: beveragesRecipes } = useQuery({
+    queryKey: ['beverages-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('category', 'beverages')
+        .limit(8);
+      if (error) throw error;
+      return data as Recipe[];
+    },
+  });
+
+  const { data: dessertsRecipes } = useQuery({
+    queryKey: ['desserts-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('category', 'desserts')
+        .limit(8);
+      if (error) throw error;
+      return data as Recipe[];
+    },
+  });
+
+  const { data: snacksRecipes } = useQuery({
+    queryKey: ['snacks-recipes'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('recipes')
+        .select('*')
+        .eq('category', 'snacks')
+        .limit(8);
+      if (error) throw error;
+      return data as Recipe[];
     },
   });
 
@@ -220,12 +291,25 @@ const Index = () => {
     setEmailError("");
   };
 
+  // Scroll functions for category carousels
+  const scrollLeft = (index: number) => {
+    if (scrollContainerRefs.current[index]) {
+      scrollContainerRefs.current[index]?.scrollBy({ left: -300, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = (index: number) => {
+    if (scrollContainerRefs.current[index]) {
+      scrollContainerRefs.current[index]?.scrollBy({ left: 300, behavior: 'smooth' });
+    }
+  };
+
   const categories = [
-    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", textColor: "text-green-800", path: "/category/vegetarian" },
-    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", textColor: "text-red-800", path: "/category/non_vegetarian" },
-    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", textColor: "text-amber-800", path: "/category/beverages" },
-    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", textColor: "text-pink-800", path: "/category/desserts" },
-    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", textColor: "text-blue-800", path: "/category/snacks" },
+    { name: "Vegetarian", icon: <Salad className="w-8 h-8" />, color: "bg-green-100", textColor: "text-green-800", path: "/category/vegetarian", recipes: vegetarianRecipes },
+    { name: "Non-Vegetarian", icon: <UtensilsCrossed className="w-8 h-8" />, color: "bg-red-100", textColor: "text-red-800", path: "/category/non_vegetarian", recipes: nonVegetarianRecipes },
+    { name: "Beverages", icon: <Coffee className="w-8 h-8" />, color: "bg-amber-100", textColor: "text-amber-800", path: "/category/beverages", recipes: beveragesRecipes },
+    { name: "Desserts", icon: <Cookie className="w-8 h-8" />, color: "bg-pink-100", textColor: "text-pink-800", path: "/category/desserts", recipes: dessertsRecipes },
+    { name: "Snacks", icon: <ChefHat className="w-8 h-8" />, color: "bg-blue-100", textColor: "text-blue-800", path: "/category/snacks", recipes: snacksRecipes },
   ];
 
   return (
@@ -472,42 +556,70 @@ const Index = () => {
         </div>
       </div>
 
-      {recipes && recipes.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-3xl font-bold text-white mb-8 text-center">Featured Recipes</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recipes.map((recipe) => (
-              <Card 
-                key={recipe.id} 
-                className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90"
-                onClick={() => navigate(`/recipe/${recipe.id}`)}
-              >
-                <CardContent className="p-6">
-                  {recipe.image_url && (
-                    <div className="aspect-video mb-4 overflow-hidden rounded-lg">
-                      <img 
-                        src={recipe.image_url} 
-                        alt={recipe.title}
-                        className="w-full h-full object-cover transition-transform hover:scale-105"
-                      />
+      {/* Category-based horizontal scrolling recipe sections */}
+      {categories.map((category, index) => (
+        category.recipes && category.recipes.length > 0 && (
+          <div key={category.name} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className={`text-2xl font-bold ${category.textColor}`}>{category.name} Recipes</h2>
+              <div className="flex space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  className="bg-white/80 hover:bg-white"
+                  onClick={() => scrollLeft(index)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  className="bg-white/80 hover:bg-white"
+                  onClick={() => scrollRight(index)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            
+            <div 
+              className="flex overflow-x-auto space-x-4 pb-4 scrollbar-hide scroll-smooth" 
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              ref={(el) => (scrollContainerRefs.current[index] = el)}
+            >
+              {category.recipes?.map((recipe: Recipe) => (
+                <Card 
+                  key={recipe.id} 
+                  className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 flex-shrink-0 w-[280px]"
+                  onClick={() => navigate(`/recipe/${recipe.id}`)}
+                >
+                  <CardContent className="p-6">
+                    {recipe.image_url && (
+                      <div className="aspect-video mb-4 overflow-hidden rounded-lg">
+                        <img 
+                          src={recipe.image_url} 
+                          alt={recipe.title}
+                          className="w-full h-full object-cover transition-transform hover:scale-105"
+                        />
+                      </div>
+                    )}
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
+                    <p className="mt-2 text-gray-500 dark:text-gray-400 line-clamp-2">{recipe.description}</p>
+                    <div className="mt-4 flex items-center gap-4">
+                      <span className="text-sm text-gray-600 dark:text-gray-400">
+                        {recipe.cooking_time} mins
+                      </span>
+                      <span className="text-sm text-gray-600 dark:text-gray-400 capitalize">
+                        {category.name}
+                      </span>
                     </div>
-                  )}
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
-                  <p className="mt-2 text-gray-500 dark:text-gray-400 line-clamp-2">{recipe.description}</p>
-                  <div className="mt-4 flex items-center gap-4">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {recipe.cooking_time} mins
-                    </span>
-                    <span className="text-sm text-gray-600 dark:text-gray-400 capitalize">
-                      {recipe.category}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      ))}
 
       <div className="bg-black/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
