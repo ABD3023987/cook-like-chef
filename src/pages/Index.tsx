@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2 } from "lucide-react";
+import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2, Info } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,15 +14,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
 
 interface SavedRecipe {
   id: string;
@@ -33,6 +24,13 @@ interface SavedRecipe {
   };
 }
 
+interface Recipe {
+  id: string;
+  title: string;
+  description?: string;
+  category: string;
+}
+
 const Index = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -40,10 +38,10 @@ const Index = () => {
   const [emailError, setEmailError] = useState("");
   const [isLongPressing, setIsLongPressing] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searchResults, setSearchResults] = useState<{id: string, title: string, category: string}[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<Recipe[]>([]);
 
   const { data: savedRecipes, refetch: refetchSavedRecipes } = useQuery({
     queryKey: ['saved-recipes'],
@@ -90,47 +88,47 @@ const Index = () => {
     };
   }, []);
 
-  const performSearch = async (searchTerm: string) => {
-    setSearchTerm(searchTerm);
-    
-    if (!searchTerm || !searchTerm.trim()) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (debouncedSearchQuery !== "") {
+      searchRecipes(debouncedSearchQuery);
+    } else {
       setSearchResults([]);
-      return;
     }
+  }, [debouncedSearchQuery]);
+
+  const searchRecipes = async (query: string) => {
+    if (!query.trim()) return;
     
     try {
-      setIsSearching(true);
+      setSearching(true);
       const { data, error } = await supabase
-        .from('recipes')
-        .select('id, title, category')
-        .ilike('title', `%${searchTerm}%`)
+        .from("recipes")
+        .select("id, title, category")
+        .ilike("title", `%${query}%`)
         .limit(8);
-        
+
       if (error) throw error;
-      console.log("Search results:", data);
       setSearchResults(data || []);
     } catch (error) {
       console.error("Error searching recipes:", error);
-      toast.error("Search failed. Please try again.");
+      toast.error("Failed to search recipes");
     } finally {
-      setIsSearching(false);
+      setSearching(false);
     }
   };
 
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      if (searchOpen && searchTerm) {
-        performSearch(searchTerm);
-      }
-    }, 300);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, searchOpen]);
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' && searchTerm.trim()) {
-      event.preventDefault();
-      performSearch(searchTerm);
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      e.preventDefault();
+      searchRecipes(searchQuery);
     }
   };
 
@@ -378,22 +376,32 @@ const Index = () => {
             <div className="mt-8 relative max-w-lg mx-auto">
               <div className="flex gap-2">
                 <div className="relative flex-grow">
-                  <Button 
-                    variant="outline" 
-                    className="w-full justify-between bg-white border-gray-300 text-gray-700 hover:bg-gray-100"
-                    onClick={() => {
-                      setSearchOpen(true);
-                      setSearchResults([]);
-                    }}
-                  >
-                    <div className="flex items-center">
-                      <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                      <span>Search recipes...</span>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search recipes..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-orange-500 focus:border-orange-500 bg-white text-gray-700"
+                    />
+                    {searching && (
+                      <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-orange-500 animate-spin" size={18} />
+                    )}
+                  </div>
+                  
+                  {searchQuery && (
+                    <div className="text-sm text-gray-300 mt-1 flex items-center">
+                      <Info size={12} className="mr-1" />
+                      {searching 
+                        ? "Searching..." 
+                        : searchResults.length > 0 
+                          ? `Found ${searchResults.length} recipe${searchResults.length !== 1 ? 's' : ''}` 
+                          : "No recipes found"
+                      }
                     </div>
-                    <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                      <span className="text-xs">⌘</span>K
-                    </kbd>
-                  </Button>
+                  )}
                 </div>
                 <Button 
                   onClick={() => navigate("/explore")}
@@ -403,59 +411,28 @@ const Index = () => {
                 </Button>
               </div>
               
-              <CommandDialog 
-                open={searchOpen} 
-                onOpenChange={(open) => {
-                  setSearchOpen(open);
-                  if (open) {
-                    setSearchTerm("");
-                    setSearchResults([]);
-                  }
-                }}
-              >
-                <CommandInput 
-                  placeholder="Search for recipes..." 
-                  value={searchTerm}
-                  onValueChange={(value) => {
-                    setSearchTerm(value);
-                  }}
-                  onKeyDown={handleKeyDown}
-                  autoFocus
-                />
-                <CommandList>
-                  {isSearching && (
-                    <div className="py-6 text-center text-sm flex items-center justify-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Searching...</span>
-                    </div>
-                  )}
-                  
-                  {!isSearching && searchTerm && searchResults.length === 0 && (
-                    <CommandEmpty>No recipes found. Try a different search term or press Enter to search.</CommandEmpty>
-                  )}
-                  
-                  {searchResults.length > 0 && (
-                    <CommandGroup heading="Recipes">
-                      {searchResults.map(recipe => (
-                        <CommandItem 
-                          key={recipe.id}
-                          onSelect={() => {
-                            navigate(`/recipe/${recipe.id}`);
-                            setSearchOpen(false);
-                          }}
-                        >
-                          <div className="flex items-center justify-between w-full">
-                            <span>{recipe.title}</span>
-                            <span className="ml-2 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full capitalize">
-                              {recipe.category}
-                            </span>
-                          </div>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  )}
-                </CommandList>
-              </CommandDialog>
+              {searchResults.length > 0 && searchQuery && !searching && (
+                <div className="absolute z-10 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200">
+                  <ul className="max-h-60 overflow-auto py-1 text-base">
+                    {searchResults.map((recipe) => (
+                      <li 
+                        key={recipe.id}
+                        className="cursor-pointer hover:bg-gray-100 py-2 px-3 flex items-center justify-between"
+                        onClick={() => {
+                          navigate(`/recipe/${recipe.id}`);
+                          setSearchQuery("");
+                          setSearchResults([]);
+                        }}
+                      >
+                        <span className="text-gray-800">{recipe.title}</span>
+                        <span className="ml-2 text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full capitalize">
+                          {recipe.category}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
