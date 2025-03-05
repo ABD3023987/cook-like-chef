@@ -15,6 +15,7 @@ import {
 import { supabase, RecipeVideo, extractYouTubeVideoId } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
+import { LikeAnimation } from "@/components/LikeAnimation";
 import {
   DropdownMenu,
   DropdownMenuContent,
