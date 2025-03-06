@@ -79,7 +79,7 @@ export const SaveButton = ({
   className = ""
 }: { 
   isSaved?: boolean; 
-  onSave: () => void;
+  onSave: (e?: React.MouseEvent) => void;  // Updated to accept an optional event parameter
   showAnimation?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -96,7 +96,7 @@ export const SaveButton = ({
         <LikeAnimation />
       )}
       <button
-        onClick={onSave}
+        onClick={(e) => onSave(e)}  // Pass the event to onSave
         className={cn(
           "relative transition-colors z-10", 
           className
@@ -114,10 +114,10 @@ export const SaveButton = ({
   );
 };
 
-// Fix the type issue by ensuring onSave doesn't expect parameters
+// Fix the type issue by ensuring onSave accepts an optional event parameter
 export type SaveButtonProps = {
   isSaved?: boolean;
-  onSave: () => void;
+  onSave: (e?: React.MouseEvent) => void;  // Updated type definition
   showAnimation?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
