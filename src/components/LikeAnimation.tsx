@@ -79,7 +79,7 @@ export const SaveButton = ({
   className = ""
 }: { 
   isSaved?: boolean; 
-  onSave: (e?: React.MouseEvent) => void;  // Updated to accept an optional event parameter
+  onSave: (e?: React.MouseEvent) => void;
   showAnimation?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -96,7 +96,7 @@ export const SaveButton = ({
         <LikeAnimation />
       )}
       <button
-        onClick={(e) => onSave(e)}  // Pass the event to onSave
+        onClick={(e) => onSave(e)}
         className={cn(
           "relative transition-transform duration-300 hover:scale-125 active:scale-90 z-10", 
           className
@@ -105,7 +105,7 @@ export const SaveButton = ({
         <Heart 
           className={cn(
             sizeClasses[size],
-            isSaved ? "text-red-500 fill-red-500" : "text-gray-400 dark:text-gray-500", 
+            isSaved ? "text-red-500 fill-red-500 animate-[pulse_1s_ease-in-out]" : "text-gray-400 dark:text-gray-500", 
             "transition-colors hover:text-red-500"
           )} 
         />
@@ -117,7 +117,7 @@ export const SaveButton = ({
 // Fix the type issue by ensuring onSave accepts an optional event parameter
 export type SaveButtonProps = {
   isSaved?: boolean;
-  onSave: (e?: React.MouseEvent) => void;  // Updated type definition
+  onSave: (e?: React.MouseEvent) => void;
   showAnimation?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
