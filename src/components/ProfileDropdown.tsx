@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Moon, Sun, Phone } from "lucide-react";
+import { User, LogOut, Moon, Sun, Phone, UserCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -53,10 +53,6 @@ export function ProfileDropdown() {
         .maybeSingle();
 
       if (error) throw error;
-      
-      // Add debug log to see what's coming from the database
-      console.log("Profile data from database:", profileData);
-      console.log("User metadata from auth:", userMetadata);
       
       // Merge data from both sources, prioritizing profile data
       setProfile({
@@ -121,6 +117,10 @@ export function ProfileDropdown() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => navigate('/profile')}>
+            <UserCircle className="mr-2 h-4 w-4" />
+            <span>My Profile</span>
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
             {theme === "dark" ? (
               <>
