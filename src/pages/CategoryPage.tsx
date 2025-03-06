@@ -1,12 +1,11 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, ChefHat, Share2 } from "lucide-react";
+import { ChefHat } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
+import { StandardRecipeCard } from "@/components/StandardRecipeCard";
 
 interface Recipe {
   id: string;
@@ -20,7 +19,6 @@ interface Recipe {
   nutritional_info: Json;
 }
 
-// Modified to match React Router's expected type
 type PageParams = {
   category?: string;
 }
@@ -41,7 +39,6 @@ const CATEGORY_DESCRIPTIONS: { [key: string]: string } = {
   'snacks': 'Quick and easy snack ideas for any occasion'
 };
 
-// Type guard for nutritional info
 const isValidNutritionalInfo = (info: Json | null): boolean => {
   if (!info) return false;
   
@@ -52,17 +49,13 @@ const isValidNutritionalInfo = (info: Json | null): boolean => {
     typeof (info as any).fiber === 'string';
 };
 
-// Enhanced helper function to get more relevant images based on recipe title and category
 const getRecipeImage = (recipe: Recipe): string => {
-  // If there's already a valid image URL, use it
   if (recipe.image_url && !recipe.image_url.includes("unsplash")) {
     return recipe.image_url;
   }
   
-  // Title-based specific image matches for common recipes
   const titleLower = recipe.title.toLowerCase();
   
-  // Specific mappings for common recipe titles
   if (titleLower.includes("pasta") || titleLower.includes("spaghetti")) {
     return "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800";
   } else if (titleLower.includes("pizza")) {
@@ -99,7 +92,6 @@ const getRecipeImage = (recipe: Recipe): string => {
     return "https://images.unsplash.com/photo-1633436374961-09b92742047f?w=800";
   }
   
-  // Category-based fallbacks if no specific title match
   const fallbacks = {
     vegetarian: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
     non_vegetarian: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=800",
@@ -125,7 +117,6 @@ const CategoryPage = () => {
     if (!category) return;
     
     try {
-      // Type assertion to ensure category is one of the valid enum values
       const { data, error } = await supabase
         .from('recipes')
         .select('*')
@@ -138,53 +129,6 @@ const CategoryPage = () => {
       toast.error('Failed to load recipes');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const saveRecipe = async (recipeId: string) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      toast.error("Please login to save recipes");
-      return;
-    }
-
-    try {
-      const { error } = await supabase
-        .from("saved_recipes")
-        .insert([
-          { recipe_id: recipeId, user_id: session.user.id }
-        ]);
-
-      if (error) throw error;
-      toast.success("Recipe saved successfully!");
-    } catch (error) {
-      console.error("Error saving recipe:", error);
-      toast.error("Failed to save recipe");
-    }
-  };
-
-  const shareRecipe = async (recipeId: string, recipeTitle: string) => {
-    try {
-      // Create a share URL for the recipe
-      const shareUrl = `${window.location.origin}/recipe/${recipeId}`;
-      
-      // Use the Web Share API if available
-      if (navigator.share) {
-        await navigator.share({
-          title: `Check out this recipe: ${recipeTitle}`,
-          text: `I found this amazing recipe on Cook Book: ${recipeTitle}`,
-          url: shareUrl
-        });
-        toast.success("Thanks for sharing!");
-      } else {
-        // Fallback to clipboard copy
-        await navigator.clipboard.writeText(shareUrl);
-        toast.success("Link copied to clipboard!");
-      }
-    } catch (error) {
-      console.error("Error sharing recipe:", error);
-      toast.error("Failed to share recipe");
     }
   };
 
@@ -228,66 +172,11 @@ const CategoryPage = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {recipes.map((recipe) => (
-              <Card 
-                key={recipe.id} 
-                className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:border-gray-700"
-                onClick={() => navigate(`/recipe/${recipe.id}`)}
-              >
-                <div className="relative">
-                  {recipe.image_url && (
-                    <img
-                      src={recipe.image_url}
-                      alt={recipe.title}
-                      className="h-48 w-full object-cover"
-                      onError={(e) => {
-                        // If image fails to load, replace with a better fallback
-                        const target = e.target as HTMLImageElement;
-                        console.log(`Image failed to load: ${target.src}`);
-                        target.onerror = null; // Prevent infinite loop
-                        target.src = getRecipeImage(recipe);
-                      }}
-                    />
-                  )}
-                </div>
-                <CardHeader>
-                  <CardTitle className="dark:text-white">{recipe.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-500 dark:text-gray-400 mb-4">{recipe.description}</p>
-                  <div className="flex justify-between">
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
-                      <p>Cooking time: {recipe.cooking_time} mins</p>
-                      {isValidNutritionalInfo(recipe.nutritional_info) && (
-                        <p>Calories: {(recipe.nutritional_info as any).calories}</p>
-                      )}
-                    </div>
-                    <div className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="dark:border-gray-600 dark:hover:bg-gray-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          shareRecipe(recipe.id, recipe.title);
-                        }}
-                      >
-                        <Share2 className="h-4 w-4 dark:text-gray-400" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="dark:border-gray-600 dark:hover:bg-gray-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          saveRecipe(recipe.id);
-                        }}
-                      >
-                        <Heart className="h-4 w-4 dark:text-gray-400" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <StandardRecipeCard 
+                key={recipe.id}
+                recipe={recipe}
+                variant="detailed"
+              />
             ))}
           </div>
         )}

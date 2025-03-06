@@ -113,3 +113,12 @@ export const SaveButton = ({
     </div>
   );
 };
+
+// Fix the type issue by ensuring onSave doesn't expect parameters
+export type SaveButtonProps = {
+  isSaved?: boolean;
+  onSave: () => void;
+  showAnimation?: boolean;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+};

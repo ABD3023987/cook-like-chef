@@ -15,6 +15,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { LikeAnimation } from "@/components/LikeAnimation";
+import { StandardRecipeCard } from "@/components/StandardRecipeCard";
 
 interface SavedRecipe {
   id: string;
@@ -602,53 +603,12 @@ const Index = () => {
               ref={(el) => (scrollContainerRefs.current[index] = el)}
             >
               {category.recipes?.map((recipe: Recipe) => (
-                <Card 
-                  key={recipe.id} 
-                  className="hover:shadow-lg transition-shadow cursor-pointer backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 flex-shrink-0 w-[280px] relative"
-                  onClick={() => navigate(`/recipe/${recipe.id}`)}
-                >
-                  {likedRecipeId === recipe.id && (
-                    <div className="absolute inset-0 z-10 pointer-events-none">
-                      <LikeAnimation />
-                    </div>
-                  )}
-                  <CardContent className="p-6">
-                    {recipe.image_url && (
-                      <div className="aspect-video mb-4 overflow-hidden rounded-lg">
-                        <img 
-                          src={recipe.image_url} 
-                          alt={recipe.title}
-                          className="w-full h-full object-cover transition-transform hover:scale-105"
-                        />
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{recipe.title}</h3>
-                      {isAuthenticated && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 hover:bg-transparent"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSaveRecipe(recipe.id);
-                          }}
-                        >
-                          <Heart className="h-5 w-5 text-red-500 hover:text-red-600 fill-current" />
-                        </Button>
-                      )}
-                    </div>
-                    <p className="mt-2 text-gray-500 dark:text-gray-400 line-clamp-2">{recipe.description}</p>
-                    <div className="mt-4 flex items-center gap-4">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        {recipe.cooking_time} mins
-                      </span>
-                      <span className="text-sm text-gray-600 dark:text-gray-400 capitalize">
-                        {category.name}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
+                <div key={recipe.id} className="flex-shrink-0 w-[280px]">
+                  <StandardRecipeCard 
+                    recipe={recipe}
+                    variant="detailed"
+                  />
+                </div>
               ))}
             </div>
           </div>
