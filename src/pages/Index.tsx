@@ -574,15 +574,15 @@ const Index = () => {
       {categories.map((category, index) => (
         category.recipes && category.recipes.length > 0 && (
           <div key={category.name} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex items-center justify-between mb-6">
-              <div className="inline-flex items-center px-4 py-2 rounded-lg bg-white/80 backdrop-blur-sm shadow-sm w-full">
+            <div className="flex items-center justify-between mb-6 bg-white rounded-lg shadow-sm overflow-hidden">
+              <div className="flex-grow px-4 py-2">
                 <h2 className={`text-2xl font-bold ${category.textColor}`}>{category.name} Recipes</h2>
               </div>
-              <div className="flex space-x-2 flex-shrink-0 ml-4">
+              <div className="flex space-x-2 flex-shrink-0 bg-white p-2">
                 <Button 
                   variant="outline" 
                   size="icon"
-                  className="bg-white/80 hover:bg-white"
+                  className="bg-white hover:bg-gray-100"
                   onClick={() => scrollLeft(index)}
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -590,7 +590,7 @@ const Index = () => {
                 <Button 
                   variant="outline" 
                   size="icon"
-                  className="bg-white/80 hover:bg-white"
+                  className="bg-white hover:bg-gray-100"
                   onClick={() => scrollRight(index)}
                 >
                   <ChevronRight className="h-4 w-4" />
