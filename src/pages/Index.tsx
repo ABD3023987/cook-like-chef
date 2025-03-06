@@ -574,7 +574,7 @@ const Index = () => {
         category.recipes && category.recipes.length > 0 && (
           <div key={category.name} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="flex items-center justify-between mb-6">
-              <div className="inline-flex items-center px-4 py-2 rounded-lg bg-white/80 backdrop-blur-sm shadow-sm">
+              <div className="inline-flex items-center px-4 py-2 rounded-lg bg-white/80 backdrop-blur-sm shadow-sm w-full sm:w-auto">
                 <h2 className={`text-2xl font-bold ${category.textColor}`}>{category.name} Recipes</h2>
               </div>
               <div className="flex space-x-2">
@@ -603,10 +603,11 @@ const Index = () => {
               ref={(el) => (scrollContainerRefs.current[index] = el)}
             >
               {category.recipes?.map((recipe: Recipe) => (
-                <div key={recipe.id} className="flex-shrink-0 w-[280px]">
+                <div key={recipe.id} className="flex-shrink-0 w-[280px] h-full">
                   <StandardRecipeCard 
                     recipe={recipe}
                     variant="detailed"
+                    className="h-full"
                   />
                 </div>
               ))}

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
@@ -97,7 +96,11 @@ export const StandardRecipeCard = ({
       : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800";
   };
 
-  const handleSaveRecipe = async () => {
+  const handleSaveRecipe = async (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    
     try {
       if (!isAuthenticated) {
         toast.error("Please login to save recipes");
@@ -151,14 +154,14 @@ export const StandardRecipeCard = ({
 
   return (
     <Card 
-      className={`overflow-hidden hover:shadow-lg transition-all cursor-pointer dark:bg-gray-800 dark:border-gray-700 transform hover:-translate-y-1 duration-200 ${className}`}
+      className={`overflow-hidden hover:shadow-lg transition-all cursor-pointer dark:bg-gray-800 dark:border-gray-700 transform hover:-translate-y-1 duration-200 h-full flex flex-col ${className}`}
       onClick={() => navigate(`/recipe/${recipe.id}`)}
     >
-      <div className="relative">
+      <div className="relative h-48">
         <img
           src={recipe.image_url || getRecipeImage(recipe)}
           alt={recipe.title}
-          className="h-48 w-full object-cover transition-transform hover:scale-105 duration-500"
+          className="h-full w-full object-cover transition-transform hover:scale-105 duration-500"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.onerror = null;
@@ -174,12 +177,12 @@ export const StandardRecipeCard = ({
         )}
       </div>
       
-      <CardHeader className="pb-2">
-        <CardTitle className="dark:text-white text-xl">{recipe.title}</CardTitle>
+      <CardHeader className="pb-2 flex-shrink-0">
+        <CardTitle className="dark:text-white text-xl line-clamp-2">{recipe.title}</CardTitle>
       </CardHeader>
       
       {variant === "detailed" && recipe.description && (
-        <CardContent className="pb-3">
+        <CardContent className="pb-3 flex-grow">
           <p className="text-gray-500 dark:text-gray-400 line-clamp-2 mb-3 text-sm">
             {recipe.description}
           </p>
@@ -192,16 +195,11 @@ export const StandardRecipeCard = ({
         </CardContent>
       )}
       
-      <CardFooter className="pt-0 flex justify-end">
-        <div 
-          onClick={(e) => {
-            e.stopPropagation();
-            handleSaveRecipe();
-          }}
-        >
+      <CardFooter className="pt-0 flex justify-end mt-auto">
+        <div onClick={(e) => e.stopPropagation()}>
           <SaveButton 
             isSaved={savedStatus}
-            onSave={() => {}}
+            onSave={handleSaveRecipe}
             showAnimation={showAnimation}
             size="md"
             className="hover:bg-transparent"

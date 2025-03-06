@@ -98,7 +98,7 @@ export const SaveButton = ({
       <button
         onClick={(e) => onSave(e)}  // Pass the event to onSave
         className={cn(
-          "relative transition-colors z-10", 
+          "relative transition-transform duration-300 hover:scale-125 active:scale-90 z-10", 
           className
         )}
       >
