@@ -1,5 +1,7 @@
+
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -13,25 +15,30 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import Profile from "./pages/Profile";
 
+// Initialize the query client
+const queryClient = new QueryClient();
+
 function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="recipe-app-theme">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/recipe/:id" element={<RecipeDetail />} />
-          <Route path="/saved" element={<SavedRecipes />} />
-          <Route path="/category/:category" element={<CategoryPage />} />
-          <Route path="/explore" element={<ExploreRecipes />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Toaster />
-      </BrowserRouter>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider defaultTheme="light" storageKey="recipe-app-theme">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/recipe/:id" element={<RecipeDetail />} />
+            <Route path="/saved" element={<SavedRecipes />} />
+            <Route path="/category/:category" element={<CategoryPage />} />
+            <Route path="/explore" element={<ExploreRecipes />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <Toaster />
+        </BrowserRouter>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
