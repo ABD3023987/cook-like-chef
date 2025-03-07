@@ -1,3 +1,4 @@
+
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -58,6 +59,7 @@ export function ProfileDropdown() {
         id: session.user.id,
         username: profileData?.username || null,
         email: session.user.email,
+        avatar_url: profileData?.avatar_url || null,
         phone_number: profileData?.phone_number || userMetadata?.phone_number || null,
         full_name: userMetadata?.full_name || null,
       };
