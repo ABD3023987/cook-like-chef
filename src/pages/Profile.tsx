@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,21 +18,13 @@ interface ProfileData {
   full_name?: string | null;
 }
 
-const avatarOptions = [
-  { id: "ratatouille", url: "/avatars/ratatouille.png", alt: "Ratatouille" },
-  { id: "tom-jerry", url: "/avatars/tom-jerry.png", alt: "Tom and Jerry" },
-  { id: "chef-bear", url: "/avatars/chef-bear.png", alt: "Chef Bear" },
-  { id: "cooking-cat", url: "/avatars/cooking-cat.png", alt: "Cooking Cat" },
-  { id: "pizza-dog", url: "/avatars/pizza-dog.png", alt: "Pizza Dog" },
-];
-
-// Mock avatars for now - these would be real images in production
-const mockAvatars = {
-  "ratatouille": "https://api.dicebear.com/7.x/bottts/svg?seed=ratatouille&backgroundColor=ffb300",
-  "tom-jerry": "https://api.dicebear.com/7.x/bottts/svg?seed=tomjerry&backgroundColor=b71c1c",
-  "chef-bear": "https://api.dicebear.com/7.x/bottts/svg?seed=bear&backgroundColor=4caf50",
-  "cooking-cat": "https://api.dicebear.com/7.x/bottts/svg?seed=cat&backgroundColor=2196f3",
-  "pizza-dog": "https://api.dicebear.com/7.x/bottts/svg?seed=dog&backgroundColor=9c27b0",
+// Use the same avatar options as in ProfileDropdown
+const avatarOptions = {
+  "ratatouille": "/lovable-uploads/90bd5643-2987-431a-aa61-e9892e7b08fc.png", // Remy
+  "linguini": "/lovable-uploads/bd6a367f-aeaa-4f59-8b5d-a9c5a5b20e38.png", // Linguini
+  "skinner": "/lovable-uploads/dbeac14e-6069-4ea9-bfdc-dd11f5c898ce.png", // Chef Skinner
+  "colette": "/lovable-uploads/6658ae14-fb9b-4035-bcbb-a78112e6342b.png", // Colette
+  "gusteau": "/lovable-uploads/a296be5e-6754-4e8c-8129-2829a06a35c7.png", // Chef Gusteau
 };
 
 const Profile = () => {
@@ -104,12 +95,18 @@ const Profile = () => {
       
       // If they have an avatar_url that matches one of our options, select it
       if (combinedProfile.avatar_url) {
-        const avatarId = Object.entries(mockAvatars).find(
+        const avatarKey = Object.entries(avatarOptions).find(
           ([_, url]) => url === combinedProfile.avatar_url
         )?.[0];
-        if (avatarId) {
-          setSelectedAvatar(avatarId);
+        if (avatarKey) {
+          setSelectedAvatar(avatarKey);
         }
+      } else if (combinedProfile.id) {
+        // Assign a default avatar based on user id if none is set
+        const avatarKeys = Object.keys(avatarOptions);
+        const index = combinedProfile.id.charCodeAt(0) % avatarKeys.length;
+        const defaultAvatar = avatarKeys[index];
+        setSelectedAvatar(defaultAvatar);
       }
     } catch (error) {
       console.error("Error fetching profile:", error);
@@ -125,13 +122,16 @@ const Profile = () => {
       
       setLoading(true);
       
+      // Get the avatar URL from the selected avatar option
+      const avatarUrl = selectedAvatar ? avatarOptions[selectedAvatar as keyof typeof avatarOptions] : null;
+      
       // Update profile in Supabase
       const { error: profileError } = await supabase
         .from('profiles')
         .update({
           username: username,
           phone_number: phone,
-          avatar_url: selectedAvatar ? mockAvatars[selectedAvatar as keyof typeof mockAvatars] : null
+          avatar_url: avatarUrl
         })
         .eq('id', profile.id);
       
@@ -342,7 +342,7 @@ const Profile = () => {
             <CardContent className="flex flex-col items-center">
               <Avatar className="h-32 w-32 mb-6">
                 <AvatarImage
-                  src={selectedAvatar ? mockAvatars[selectedAvatar as keyof typeof mockAvatars] : undefined}
+                  src={selectedAvatar ? avatarOptions[selectedAvatar as keyof typeof avatarOptions] : undefined}
                   alt={getDisplayName()}
                 />
                 <AvatarFallback className="text-4xl">
@@ -351,7 +351,7 @@ const Profile = () => {
               </Avatar>
 
               <div className="grid grid-cols-3 gap-4 w-full">
-                {Object.entries(mockAvatars).map(([id, url]) => (
+                {Object.entries(avatarOptions).map(([id, url]) => (
                   <div
                     key={id}
                     className={`cursor-pointer p-1 rounded-full border-2 ${
