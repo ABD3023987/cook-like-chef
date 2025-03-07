@@ -1,4 +1,3 @@
-
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -54,15 +53,17 @@ export function ProfileDropdown() {
 
       if (error) throw error;
       
-      // Merge data from both sources, prioritizing profile data
-      setProfile({
-        ...profileData,
+      // Create a profile object with default properties
+      const updatedProfile: Profile = {
+        id: session.user.id,
+        username: profileData?.username || null,
         email: session.user.email,
-        // Use phone_number from profile if available, otherwise try to get it from metadata
         phone_number: profileData?.phone_number || userMetadata?.phone_number || null,
-        // Get full_name from metadata
-        full_name: userMetadata?.full_name || null
-      });
+        full_name: userMetadata?.full_name || null,
+      };
+      
+      // Set the profile
+      setProfile(updatedProfile);
     } catch (error) {
       console.error('Error fetching profile:', error);
       toast.error('Failed to load profile');
