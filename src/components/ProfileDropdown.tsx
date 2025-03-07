@@ -1,4 +1,3 @@
-
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -25,6 +24,14 @@ interface Profile {
   full_name?: string | null;
 }
 
+const avatarOptions = {
+  "ratatouille": "/lovable-uploads/90bd5643-2987-431a-aa61-e9892e7b08fc.png", // Remy
+  "linguini": "/lovable-uploads/bd6a367f-aeaa-4f59-8b5d-a9c5a5b20e38.png", // Linguini
+  "skinner": "/lovable-uploads/dbeac14e-6069-4ea9-bfdc-dd11f5c898ce.png", // Chef Skinner
+  "colette": "/lovable-uploads/6658ae14-fb9b-4035-bcbb-a78112e6342b.png", // Colette
+  "gusteau": "/lovable-uploads/a296be5e-6754-4e8c-8129-2829a06a35c7.png", // Chef Gusteau
+};
+
 export function ProfileDropdown() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -41,11 +48,9 @@ export function ProfileDropdown() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // First, get the user metadata from auth
       const { data: userData } = await supabase.auth.getUser();
       const userMetadata = userData?.user?.user_metadata;
       
-      // Then get the profile data from the profiles table
       const { data: profileData, error } = await supabase
         .from('profiles')
         .select('*')
@@ -54,7 +59,6 @@ export function ProfileDropdown() {
 
       if (error) throw error;
       
-      // Create a profile object with default properties
       const updatedProfile: Profile = {
         id: session.user.id,
         username: profileData?.username || null,
@@ -64,7 +68,6 @@ export function ProfileDropdown() {
         full_name: userMetadata?.full_name || null,
       };
       
-      // Set the profile
       setProfile(updatedProfile);
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -85,19 +88,30 @@ export function ProfileDropdown() {
 
   if (!mounted) return null;
 
-  // Display name priority: full_name > username > email > 'User'
   const displayName = profile?.full_name || profile?.username || profile?.email?.split('@')[0] || 'User';
+
+  const getAvatarUrl = () => {
+    if (profile?.avatar_url) {
+      return profile.avatar_url;
+    } else if (profile?.id) {
+      const avatarKeys = Object.keys(avatarOptions);
+      const index = profile.id.charCodeAt(0) % avatarKeys.length;
+      const randomAvatar = avatarKeys[index];
+      return avatarOptions[randomAvatar as keyof typeof avatarOptions];
+    }
+    return "";
+  };
 
   return (
     <div className="flex items-center gap-2">
       <div className="hidden md:block">
-        <p className="text-sm font-medium">Hello, {displayName}!</p>
+        <p className="text-sm font-medium dark:text-gray-100">Hello, {displayName}!</p>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-10 w-10 rounded-full">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={profile?.avatar_url || ""} alt={displayName} />
+              <AvatarImage src={getAvatarUrl()} alt={displayName} />
               <AvatarFallback>
                 <User className="h-6 w-6" />
               </AvatarFallback>
