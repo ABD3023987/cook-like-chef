@@ -97,7 +97,7 @@ export function ProfileDropdown() {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-10 w-10 rounded-full">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={profile?.avatar_url} alt={displayName} />
+              <AvatarImage src={profile?.avatar_url || ""} alt={displayName} />
               <AvatarFallback>
                 <User className="h-6 w-6" />
               </AvatarFallback>
