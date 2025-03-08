@@ -17,12 +17,11 @@ import {
 } from "@/components/ui/sheet";
 
 const avatarOptions = [
-  "/avatars/1.png",
-  "/avatars/2.png",
-  "/avatars/3.png",
-  "/avatars/4.png",
-  "/avatars/5.png",
-  "/avatars/6.png",
+  "/lovable-uploads/90bd5643-2987-431a-aa61-e9892e7b08fc.png", // Remy
+  "/lovable-uploads/bd6a367f-aeaa-4f59-8b5d-a9c5a5b20e38.png", // Linguini
+  "/lovable-uploads/dbeac14e-6069-4ea9-bfdc-dd11f5c898ce.png", // Chef Skinner
+  "/lovable-uploads/6658ae14-fb9b-4035-bcbb-a78112e6342b.png", // Colette
+  "/lovable-uploads/a296be5e-6754-4e8c-8129-2829a06a35c7.png", // Chef Gusteau
 ];
 
 interface AvatarOptionProps {
@@ -103,12 +102,10 @@ const Profile = () => {
         id: session.user.id,
         username: username,
         avatar_url: selectedAvatar,
-        updated_at: new Date(),
+        updated_at: new Date().toISOString(),
       };
 
-      const { error } = await supabase.from('profiles').upsert(updates, {
-        returning: 'minimal', // Do not return the value after inserting
-      });
+      const { error } = await supabase.from('profiles').upsert(updates);
 
       if (error) throw error;
       toast.success("Profile updated successfully!");
@@ -134,7 +131,6 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Navigation Bar */}
       <nav className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
@@ -143,7 +139,6 @@ const Profile = () => {
               <span className="ml-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">Cook Book</span>
             </div>
             
-            {/* Desktop Navigation */}
             <div className="hidden md:flex space-x-8">
               <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
               <Button variant="ghost" onClick={() => navigate("/explore")}>Explore</Button>
@@ -152,7 +147,6 @@ const Profile = () => {
               <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
             </div>
 
-            {/* Mobile Navigation */}
             <div className="flex md:hidden">
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
