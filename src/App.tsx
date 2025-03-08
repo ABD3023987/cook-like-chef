@@ -29,6 +29,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/recipe/:id" element={<RecipeDetail />} />
             <Route path="/saved" element={<SavedRecipes />} />
+            <Route path="/saved-recipes" element={<SavedRecipes />} />
             <Route path="/category/:category" element={<CategoryPage />} />
             <Route path="/explore" element={<ExploreRecipes />} />
             <Route path="/auth" element={<Auth />} />
