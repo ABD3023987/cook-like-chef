@@ -7,15 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-import { ChefHat, Save, Loader2, LogOut, Menu, Mail, Phone, Key, User } from "lucide-react";
-import { ProfileDropdown } from "@/components/ProfileDropdown";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { ChefHat, Save, Loader2, LogOut, Mail, Phone, Key, User } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +17,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const avatarOptions = [
   "/lovable-uploads/90bd5643-2987-431a-aa61-e9892e7b08fc.png", // Remy
@@ -34,13 +25,6 @@ const avatarOptions = [
   "/lovable-uploads/6658ae14-fb9b-4035-bcbb-a78112e6342b.png", // Colette
   "/lovable-uploads/a296be5e-6754-4e8c-8129-2829a06a35c7.png", // Chef Gusteau
 ];
-
-interface AvatarOptionProps {
-  src: string;
-  alt: string;
-  onClick: () => void;
-  isSelected: boolean;
-}
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -51,7 +35,6 @@ const Profile = () => {
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resetPasswordEmail, setResetPasswordEmail] = useState("");
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
@@ -178,104 +161,6 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
-              <ChefHat className="w-8 h-8 text-orange-500" />
-              <span className="ml-2 text-2xl font-semibold text-gray-900 dark:text-gray-100">Cook Book</span>
-            </div>
-            
-            <div className="hidden md:flex space-x-8">
-              <Button variant="ghost" onClick={() => navigate("/")}>Home</Button>
-              <Button variant="ghost" onClick={() => navigate("/explore")}>Explore</Button>
-              <Button variant="ghost" onClick={() => navigate("/saved")}>Saved</Button>
-              <Button variant="ghost" onClick={() => navigate("/about")}>About</Button>
-              <Button variant="ghost" onClick={() => navigate("/contact")}>Contact</Button>
-            </div>
-
-            <div className="flex md:hidden">
-              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <Menu className="h-6 w-6" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left">
-                  <SheetHeader>
-                    <SheetTitle>Menu</SheetTitle>
-                  </SheetHeader>
-                  <div className="flex flex-col space-y-4 mt-6">
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Home
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/explore");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Explore
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/saved");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Saved
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/about");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      About
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/contact");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Contact
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      className="justify-start" 
-                      onClick={() => {
-                        navigate("/profile");
-                        setMobileMenuOpen(false);
-                      }}
-                    >
-                      Profile
-                    </Button>
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-            
-            <ProfileDropdown />
-          </div>
-        </div>
-      </nav>
-
       <div className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-8">
