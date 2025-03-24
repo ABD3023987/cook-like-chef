@@ -35,7 +35,7 @@ const Contact = () => {
               <Mail className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Email</h3>
-                <p className="text-gray-600">balajiparvathi13@gmail.com</p>
+                <p className="text-gray-600">vignesharun0710@gmail.com</p>
               </div>
             </div>
 
@@ -43,7 +43,7 @@ const Contact = () => {
               <Phone className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Phone</h3>
-                <p className="text-gray-600">+91 9092157699</p>
+                <p className="text-gray-600">+91 8072269524</p>
               </div>
             </div>
 
@@ -52,8 +52,8 @@ const Contact = () => {
               <div>
                 <h3 className="text-lg font-semibold">Address</h3>
                 <p className="text-gray-600">
-                  39/3, Baratheeswarar Colony<br />
-                  Choolaimedu, Chennai-600025<br />
+                  39/3,Perungapur<br />
+                  Gingee,Villupuram<br />
                   Tamilnadu, India
                 </p>
               </div>
