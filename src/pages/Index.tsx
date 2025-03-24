@@ -653,12 +653,12 @@ const Index = () => {
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex-shrink-0">
               <Avatar className="w-32 h-32 border-4 border-orange-500">
-                <AvatarImage src="/lovable-uploads/c1f31b7c-452d-4ac4-964f-2d764196b22c.png" alt="BALAJI" />
+              
                 <AvatarFallback>BA</AvatarFallback>
               </Avatar>
             </div>
             <div className="flex-1 text-center md:text-left">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">BALAJI</h2>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4"></h2>
               <p className="text-lg text-gray-600 max-w-2xl">
                 Welcome to my cookbook website! I'm passionate about sharing delicious recipes that bring joy to your kitchen. 
                 This platform is designed to make cooking accessible and enjoyable for everyone, from beginners to experienced chefs. 
