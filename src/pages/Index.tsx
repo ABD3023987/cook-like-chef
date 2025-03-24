@@ -355,11 +355,11 @@ const Index = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <Avatar className="w-16 h-16">
-                        <AvatarImage src="/lovable-uploads/c1f31b7c-452d-4ac4-964f-2d764196b22c.png" alt="Balaji" />
+                        
                         <AvatarFallback>BA</AvatarFallback>
                       </Avatar>
                       <div>
-                        <h4 className="font-semibold text-lg">Balaji</h4>
+                        <h4 className="font-semibold text-lg"></h4>
                         <p className="text-sm text-gray-500">Cookbook Creator</p>
                       </div>
                     </div>
