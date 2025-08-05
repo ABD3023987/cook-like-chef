@@ -51,6 +51,30 @@ const About = () => {
           </section>
 
           <section>
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Meet Our Team</h2>
+            <div className="bg-white p-6 rounded-lg shadow-sm flex flex-col md:flex-row items-center gap-6">
+              <img 
+                src="/lovable-uploads/1c6cf801-82e8-40e8-921a-13271d2236c0.png" 
+                alt="Team Member" 
+                className="w-32 h-32 rounded-full object-cover"
+              />
+              <div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">Balaji Parvathi</h3>
+                <p className="text-gray-600">
+                  Lead Developer & Recipe Curator from Chennai. Passionate about creating 
+                  amazing culinary experiences through technology and bringing people 
+                  together through the love of cooking.
+                </p>
+                <div className="mt-3">
+                  <p className="text-sm text-gray-500">📍 Vadapalani, Chennai</p>
+                  <p className="text-sm text-gray-500">📧 Balajiparvathi13@gmail.com</p>
+                  <p className="text-sm text-gray-500">📞 +91 9092157699</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section>
             <h2 className="text-2xl font-semibold text-gray-800 mb-4">Join Our Community</h2>
             <p className="text-gray-600">
               Create an account to save your favorite recipes, share your cooking experiences, 

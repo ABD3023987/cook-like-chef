@@ -130,7 +130,6 @@ const Profile = () => {
         username: username,
         avatar_url: selectedAvatar,
         phone_number: phoneNumber,
-        updated_at: new Date().toISOString(),
       };
 
       const { error } = await supabase.from('profiles').upsert(updates);
