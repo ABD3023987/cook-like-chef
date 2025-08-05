@@ -52,9 +52,8 @@ const Contact = () => {
               <div>
                 <h3 className="text-lg font-semibold">Address</h3>
                 <p className="text-gray-600">
-                  39/3,Perungapur<br />
-                  Gingee,Villupuram<br />
-                  Tamilnadu, India
+                  Vadapalani<br />
+                  Chennai, India
                 </p>
               </div>
             </div>
