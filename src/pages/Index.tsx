@@ -355,7 +355,7 @@ const Index = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <Avatar className="w-16 h-16">
-                        
+                        <AvatarImage src="/lovable-uploads/1c6cf801-82e8-40e8-921a-13271d2236c0.png" alt="Balaji" />
                         <AvatarFallback>BA</AvatarFallback>
                       </Avatar>
                       <div>
