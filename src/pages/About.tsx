@@ -59,7 +59,7 @@ const About = () => {
                 className="w-32 h-32 rounded-full object-cover"
               />
               <div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">Balaji Parvathi</h3>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">BALAJI</h3>
                 <p className="text-gray-600">
                   Lead Developer & Recipe Curator from Chennai. Passionate about creating 
                   amazing culinary experiences through technology and bringing people 
