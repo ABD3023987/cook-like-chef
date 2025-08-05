@@ -35,7 +35,7 @@ const Contact = () => {
               <Mail className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Email</h3>
-                <p className="text-gray-600">vignesharun0710@gmail.com</p>
+                <p className="text-gray-600">Balajiparvathi13@gmail.com</p>
               </div>
             </div>
 
@@ -43,7 +43,7 @@ const Contact = () => {
               <Phone className="w-6 h-6 text-orange-500" />
               <div>
                 <h3 className="text-lg font-semibold">Phone</h3>
-                <p className="text-gray-600">+91 8072269524</p>
+                <p className="text-gray-600">+91 9092157699</p>
               </div>
             </div>
 
