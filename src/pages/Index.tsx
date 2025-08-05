@@ -653,7 +653,7 @@ const Index = () => {
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex-shrink-0">
               <Avatar className="w-32 h-32 border-4 border-orange-500">
-              
+                <AvatarImage src="/lovable-uploads/1c6cf801-82e8-40e8-921a-13271d2236c0.png" alt="Balaji" />
                 <AvatarFallback>BA</AvatarFallback>
               </Avatar>
             </div>
