@@ -69,19 +69,19 @@ const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
 };
 
 const defaultVideos: Record<string, string> = {
-  "default": "qyEdQFZOhm4",
-  "vegetarian": "9L7LbVzCnQs",
-  "non_vegetarian": "BHcyuzXRqLs",
-  "desserts": "34gHJiKvux4",
-  "beverages": "Ua3ZHQ0OMDU",
-  "snacks": "K3tpXznEBJ0",
-  "pasta": "NZj_-ycPn4c",
-  "breakfast": "r8ZV-W1FZAQ",
-  "dinner": "S4JyAlgDG20",
-  "lunch": "c_zeqS0HhRY",
-  "salad": "to7kpGMf6Lo",
-  "soup": "to7kpGMf6Lo",
-  "healthy": "lSt96KFFgMA",
+  "default": "k5fAPM52PJs",
+  "vegetarian": "k5fAPM52PJs",
+  "non_vegetarian": "iTZKKdUoY7w",
+  "desserts": "jHkSIqm_Occ",
+  "beverages": "ZcRSfBYg4No",
+  "snacks": "QENG7kwXxUc",
+  "pasta": "k5fAPM52PJs",
+  "breakfast": "MuajFTgkoHw",
+  "dinner": "OvQ-NOR5bQE",
+  "lunch": "DGXkaYYf04M",
+  "salad": "k5fAPM52PJs",
+  "soup": "DGXkaYYf04M",
+  "healthy": "ZcRSfBYg4No",
 };
 
 const RecipeDetail = () => {
@@ -347,7 +347,8 @@ const RecipeDetail = () => {
                     src={`https://www.youtube.com/embed/${getVideoId()}`}
                     title={`How to make ${recipe.title}`}
                     frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   ></iframe>
                 </div>

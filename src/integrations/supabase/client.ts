@@ -23,34 +23,38 @@ export type RecipeVideo = {
 
 // Helper function to extract YouTube video ID from various URL formats
 export const extractYouTubeVideoId = (url: string): string | null => {
+  const value = url.trim();
+  const isVideoId = (candidate: string | null): candidate is string =>
+    candidate !== null && /^[a-zA-Z0-9_-]{11}$/.test(candidate);
+
+  if (isVideoId(value)) {
+    return value;
+  }
+
   try {
-    // If the url is already a video ID (just alphanumeric characters)
-    if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
-      return url;
+    const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+    const parsedUrl = new URL(withProtocol);
+    const hostname = parsedUrl.hostname.toLowerCase().replace(/^www\./, "");
+
+    if (hostname === "youtu.be") {
+      return isVideoId(parsedUrl.pathname.split("/").filter(Boolean)[0] ?? null)
+        ? parsedUrl.pathname.split("/").filter(Boolean)[0]
+        : null;
     }
-    
-    // Handle youtube.com/watch?v=VIDEO_ID format
-    if (url.includes('youtube.com/watch')) {
-      const urlObj = new URL(url);
-      return urlObj.searchParams.get('v');
+
+    if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(hostname)) {
+      const pathParts = parsedUrl.pathname.split("/").filter(Boolean);
+      const videoId = pathParts[0] === "watch"
+        ? parsedUrl.searchParams.get("v")
+        : ["embed", "shorts", "live"].includes(pathParts[0] ?? "")
+          ? pathParts[1] ?? null
+          : null;
+
+      return isVideoId(videoId) ? videoId : null;
     }
-    
-    // Handle youtu.be/VIDEO_ID format
-    if (url.includes('youtu.be/')) {
-      const urlObj = new URL(url);
-      return urlObj.pathname.substring(1);
-    }
-    
-    // Handle youtube.com/embed/VIDEO_ID format
-    if (url.includes('youtube.com/embed/')) {
-      const urlObj = new URL(url);
-      return urlObj.pathname.split('/').pop() || null;
-    }
-    
-    // If format is not recognized, return null
+
     return null;
-  } catch (error) {
-    console.error("Error extracting YouTube video ID:", error);
+  } catch {
     return null;
   }
 };
