@@ -12,7 +12,7 @@ import {
   MessageCircle,
   Play
 } from "lucide-react";
-import { supabase, RecipeVideo, extractYouTubeVideoId } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Json } from "@/integrations/supabase/types";
 import { SaveButton, LikeAnimation } from "@/components/LikeAnimation";
@@ -53,6 +53,35 @@ interface Recipe {
   author_id: string;
   created_at: string;
 }
+
+interface RecipeVideo {
+  recipe_id: string;
+  video_url: string | null;
+  title: string;
+  description: string | null;
+}
+
+const extractYouTubeVideoId = (url: string): string | null => {
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname.toLowerCase().replace(/^www\./, "");
+    let videoId: string | null = null;
+
+    if (hostname === "youtu.be") {
+      videoId = parsedUrl.pathname.split("/").filter(Boolean)[0] ?? null;
+    } else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(hostname)) {
+      if (parsedUrl.pathname === "/watch") {
+        videoId = parsedUrl.searchParams.get("v");
+      } else {
+        videoId = parsedUrl.pathname.match(/^\/(?:shorts|embed|live)\/([^/?]+)/)?.[1] ?? null;
+      }
+    }
+
+    return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : null;
+  } catch {
+    return null;
+  }
+};
 
 const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
   if (typeof info !== 'object' || info === null || Array.isArray(info)) {
