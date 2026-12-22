@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChefHat, Heart, Trash2, Menu } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,16 +19,15 @@ import {
 interface Recipe {
   id: string;
   title: string;
-  description: string;
-  cooking_time: number;
-  image_url: string;
-  category: string;
+  description: string | null;
+  cooking_time: number | null;
+  category: string | null;
 }
 
 interface SavedRecipe {
   id: string;
   recipe_id: string;
-  recipes: Recipe;
+  recipes: Recipe | null;
 }
 
 const SavedRecipes = () => {
@@ -69,7 +68,6 @@ const SavedRecipes = () => {
             title,
             description,
             cooking_time,
-            image_url,
             category
           )
         `)
@@ -251,17 +249,9 @@ const SavedRecipes = () => {
                   className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer dark:bg-gray-800 dark:border-gray-700"
                   onClick={() => navigate(`/recipe/${saved.recipe_id}`)}
                 >
-                  {saved.recipes?.image_url ? (
-                    <img
-                      src={saved.recipes.image_url}
-                      alt={saved.recipes.title}
-                      className="h-48 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="h-48 w-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                      <ChefHat className="w-12 h-12 text-gray-400 dark:text-gray-500" />
-                    </div>
-                  )}
+                  <div className="h-48 w-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                    <ChefHat className="w-12 h-12 text-gray-400 dark:text-gray-500" />
+                  </div>
                   <CardHeader>
                     <CardTitle className="dark:text-gray-100">{saved.recipes?.title || "Untitled Recipe"}</CardTitle>
                   </CardHeader>

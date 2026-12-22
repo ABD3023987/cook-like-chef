@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChefHat, ArrowLeft } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
 import {
   Card,
@@ -97,7 +97,7 @@ const Auth = () => {
     try {
       if (mode === "signup") {
         // For signup, include phone_number in the metadata
-        const { data: signUpData, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -109,25 +109,6 @@ const Auth = () => {
         });
         
         if (error) throw error;
-        
-        // After successful signup, explicitly update the profiles table
-        // This is needed to ensure phone_number is saved correctly
-        if (signUpData.user) {
-          const { error: profileError } = await supabase
-            .from('profiles')
-            .upsert({
-              id: signUpData.user.id,
-              username: fullName,
-              phone_number: phoneNumber
-            }, { onConflict: 'id' });
-            
-          if (profileError) {
-            console.error("Error updating profile:", profileError);
-            toast.error("Failed to save your profile information");
-          } else {
-            console.log("Profile updated successfully with phone number:", phoneNumber);
-          }
-        }
         
         toast.success("Registration successful! Please check your email to verify your account.");
       } else {

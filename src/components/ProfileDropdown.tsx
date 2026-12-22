@@ -10,13 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User, LogOut, Moon, Sun, Phone, UserCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
 
 interface Profile {
-  username: string | null;
   id: string;
   email?: string | null;
   avatar_url?: string | null;
@@ -61,11 +60,10 @@ export function ProfileDropdown() {
       
       const updatedProfile: Profile = {
         id: session.user.id,
-        username: profileData?.username || null,
+        full_name: profileData?.full_name || userMetadata?.full_name || null,
         email: session.user.email,
         avatar_url: profileData?.avatar_url || null,
-        phone_number: profileData?.phone_number || userMetadata?.phone_number || null,
-        full_name: userMetadata?.full_name || null,
+        phone_number: userMetadata?.phone_number || null,
       };
       
       setProfile(updatedProfile);
@@ -88,7 +86,7 @@ export function ProfileDropdown() {
 
   if (!mounted) return null;
 
-  const displayName = profile?.full_name || profile?.username || profile?.email?.split('@')[0] || 'User';
+  const displayName = profile?.full_name || profile?.email?.split('@')[0] || 'User';
 
   const getAvatarUrl = () => {
     if (profile?.avatar_url) {

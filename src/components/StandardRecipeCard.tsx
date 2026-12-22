@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card"
 import { Badge } from "./ui/badge";
 import { Clock } from "lucide-react";
 import { SaveButton } from "./LikeAnimation";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 
@@ -12,10 +12,10 @@ interface RecipeCardProps {
   recipe: {
     id: string;
     title: string;
-    description?: string;
-    image_url?: string;
-    cooking_time?: number;
-    category?: string;
+    description?: string | null;
+    image_url?: string | null;
+    cooking_time?: number | null;
+    category?: string | null;
   };
   variant?: "simple" | "detailed";
   className?: string;

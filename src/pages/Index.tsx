@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { ChefHat, Coffee, Salad, Cookie, UtensilsCrossed, Heart, Search, Mail, Trash2, Share2, Loader2, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProfileDropdown } from "@/components/ProfileDropdown";
 import { useEffect, useState, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -31,7 +31,7 @@ interface Recipe {
   id: string;
   title: string;
   description?: string;
-  category: string;
+  category: string | null;
   image_url?: string;
   cooking_time?: number;
 }

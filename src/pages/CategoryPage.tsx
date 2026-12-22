@@ -2,21 +2,17 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ChefHat } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
-import { Json } from "@/integrations/supabase/types";
 import { StandardRecipeCard } from "@/components/StandardRecipeCard";
 
 interface Recipe {
   id: string;
   title: string;
-  description: string;
-  cooking_time: number;
-  image_url: string;
-  ingredients: string[];
-  instructions: string;
-  category: string;
-  nutritional_info: Json;
+  description: string | null;
+  cooking_time: number | null;
+  image_url?: string;
+  category: string | null;
 }
 
 type PageParams = {
@@ -37,16 +33,6 @@ const CATEGORY_DESCRIPTIONS: { [key: string]: string } = {
   'beverages': 'Quench your thirst with these refreshing drink recipes',
   'desserts': 'Satisfy your sweet tooth with these delectable desserts',
   'snacks': 'Quick and easy snack ideas for any occasion'
-};
-
-const isValidNutritionalInfo = (info: Json | null): boolean => {
-  if (!info) return false;
-  
-  return typeof (info as any).calories === 'number' && 
-    typeof (info as any).protein === 'string' &&
-    typeof (info as any).carbs === 'string' &&
-    typeof (info as any).fat === 'string' &&
-    typeof (info as any).fiber === 'string';
 };
 
 const getRecipeImage = (recipe: Recipe): string => {

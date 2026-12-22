@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ChefHat, Search, Loader2, Info } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StandardRecipeCard } from "@/components/StandardRecipeCard";
@@ -10,10 +10,10 @@ import { StandardRecipeCard } from "@/components/StandardRecipeCard";
 interface Recipe {
   id: string;
   title: string;
-  description: string;
-  cooking_time: number;
-  image_url: string;
-  category: string;
+  description: string | null;
+  cooking_time: number | null;
+  image_url?: string;
+  category: string | null;
 }
 
 const ExploreRecipes = () => {

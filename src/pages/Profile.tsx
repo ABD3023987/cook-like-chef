@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,14 +86,14 @@ const Profile = () => {
         .from('profiles')
         .select('*')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
 
       setUser(data);
-      setUsername(data?.username || "");
+      setUsername(data?.full_name || userData?.user?.user_metadata?.full_name || "");
       setEmail(userData?.user?.email || "");
-      setPhoneNumber(data?.phone_number || "");
+      setPhoneNumber(userData?.user?.user_metadata?.phone_number || "");
       setSelectedAvatar(data?.avatar_url || null);
       setResetPasswordEmail(userData?.user?.email || "");
     } catch (error) {
@@ -127,10 +127,14 @@ const Profile = () => {
       
       const updates = {
         id: session.user.id,
-        username: username,
+        full_name: username,
         avatar_url: selectedAvatar,
-        phone_number: phoneNumber,
       };
+
+      const { error: metadataError } = await supabase.auth.updateUser({
+        data: { full_name: username, phone_number: phoneNumber },
+      });
+      if (metadataError) throw metadataError;
 
       const { error } = await supabase.from('profiles').upsert(updates);
 
@@ -322,12 +326,12 @@ const Profile = () => {
                   <div className="grid gap-2">
                     <label htmlFor="username" className="text-sm font-medium text-gray-700 dark:text-gray-100 flex items-center gap-2">
                       <User className="h-4 w-4" />
-                      Username
+                      Full Name
                     </label>
                     <Input
                       type="text"
                       id="username"
-                      placeholder="Enter your username"
+                      placeholder="Enter your full name"
                       value={username}
                       onChange={handleUsernameChange}
                       className="dark:bg-gray-700 dark:text-gray-50"
@@ -453,12 +457,6 @@ const Profile = () => {
                         <span className="text-sm text-gray-500 dark:text-gray-400">Account created:</span>
                         <span className="text-sm font-medium dark:text-gray-200">
                           {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-gray-500 dark:text-gray-400">Last updated:</span>
-                        <span className="text-sm font-medium dark:text-gray-200">
-                          {user?.updated_at ? new Date(user.updated_at).toLocaleDateString() : 'N/A'}
                         </span>
                       </div>
                     </div>

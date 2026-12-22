@@ -12,9 +12,8 @@ import {
   MessageCircle,
   Play
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
-import { Json } from "@/integrations/supabase/types";
 import { SaveButton, LikeAnimation } from "@/components/LikeAnimation";
 import {
   DropdownMenu,
@@ -31,34 +30,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-interface NutritionalInfo {
-  calories: number;
-  protein: string;
-  carbs: string;
-  fat: string;
-  fiber: string;
-  [key: string]: string | number;
-}
-
 interface Recipe {
   id: string;
   title: string;
-  description: string;
-  cooking_time: number;
-  image_url: string;
-  category: string;
+  description: string | null;
+  cooking_time: number | null;
+  image_url?: string;
+  category: string | null;
   ingredients: string[];
   instructions: string;
-  nutritional_info: NutritionalInfo;
-  author_id: string;
-  created_at: string;
-}
-
-interface RecipeVideo {
-  recipe_id: string;
   video_url: string | null;
-  title: string;
-  description: string | null;
+  created_at: string;
 }
 
 const extractYouTubeVideoId = (url: string): string | null => {
@@ -83,20 +65,6 @@ const extractYouTubeVideoId = (url: string): string | null => {
   }
 };
 
-const isValidNutritionalInfo = (info: Json): info is NutritionalInfo => {
-  if (typeof info !== 'object' || info === null || Array.isArray(info)) {
-    return false;
-  }
-  
-  const requiredKeys = ['calories', 'protein', 'carbs', 'fat', 'fiber'];
-  return requiredKeys.every(key => key in info) &&
-    typeof (info as any).calories === 'number' &&
-    typeof (info as any).protein === 'string' &&
-    typeof (info as any).carbs === 'string' &&
-    typeof (info as any).fat === 'string' &&
-    typeof (info as any).fiber === 'string';
-};
-
 const defaultVideos: Record<string, string> = {
   "default": "k5fAPM52PJs",
   "vegetarian": "k5fAPM52PJs",
@@ -113,20 +81,21 @@ const defaultVideos: Record<string, string> = {
   "healthy": "ZcRSfBYg4No",
 };
 
+const fallbackRecipeImage = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1600";
+
 const RecipeDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [recipeVideo, setRecipeVideo] = useState<RecipeVideo | null>(null);
   const [loading, setLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [videoPlaybackFailed, setVideoPlaybackFailed] = useState(false);
   const [isLikeAnimationVisible, setIsLikeAnimationVisible] = useState(false);
 
   useEffect(() => {
     if (id) {
       fetchRecipe();
-      fetchRecipeVideo();
     } else {
       setLoading(false);
       setVideoLoading(false);
@@ -148,21 +117,12 @@ const RecipeDetail = () => {
         return;
       }
 
-      const defaultNutritionalInfo: NutritionalInfo = {
-        calories: 0,
-        protein: "0g",
-        carbs: "0g",
-        fat: "0g",
-        fiber: "0g"
-      };
-
-      const nutritionalInfo = isValidNutritionalInfo(data.nutritional_info)
-        ? data.nutritional_info
-        : defaultNutritionalInfo;
-
-      const typedRecipe = {
+      const typedRecipe: Recipe = {
         ...data,
-        nutritional_info: nutritionalInfo
+        ingredients: data.ingredients
+          ? data.ingredients.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)
+          : [],
+        instructions: data.steps || "",
       };
       
       setRecipe(typedRecipe);
@@ -171,44 +131,19 @@ const RecipeDetail = () => {
       toast.error("Failed to load recipe");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const fetchRecipeVideo = async () => {
-    if (!id) return;
-    
-    try {
-      const { data, error } = await supabase
-        .from('recipe_videos')
-        .select('*')
-        .eq('recipe_id', id)
-        .maybeSingle();
-
-      if (error) {
-        console.error("Error fetching recipe video:", error);
-        return;
-      }
-      
-      if (data) {
-        setRecipeVideo(data as RecipeVideo);
-      }
-    } catch (error) {
-      console.error("Error fetching recipe video:", error);
-      // Don't show error toast here, as we'll fall back to default videos
-    } finally {
       setVideoLoading(false);
     }
   };
 
   const getVideoId = (): string => {
-    if (recipeVideo && recipeVideo.video_url) {
-      const videoId = extractYouTubeVideoId(recipeVideo.video_url);
+    if (recipe?.video_url) {
+      const videoId = extractYouTubeVideoId(recipe.video_url);
       if (videoId) {
         return videoId;
       }
     }
     
-    if (recipe && recipe.category && defaultVideos[recipe.category.toLowerCase()]) {
+    if (recipe?.category && defaultVideos[recipe.category.toLowerCase()]) {
       return defaultVideos[recipe.category.toLowerCase()];
     }
     
@@ -342,14 +277,15 @@ const RecipeDetail = () => {
           )}
           
           <div className="relative">
-            {recipe.image_url && (
-              <img
-                src={recipe.image_url}
-                alt={recipe.title}
-                className="w-full h-96 object-cover"
-              />
-            )}
-            <Dialog open={videoOpen} onOpenChange={setVideoOpen}>
+            <img
+              src={recipe.image_url || fallbackRecipeImage}
+              alt={recipe.title}
+              className="w-full h-96 object-cover"
+            />
+            <Dialog open={videoOpen} onOpenChange={(open) => {
+              setVideoOpen(open);
+              if (open) setVideoPlaybackFailed(false);
+            }}>
               <DialogTrigger asChild>
                 <Button 
                   className="absolute bottom-4 right-4 bg-red-600 hover:bg-red-700 text-white"
@@ -361,25 +297,28 @@ const RecipeDetail = () => {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[800px]">
                 <DialogHeader>
-                  <DialogTitle>
-                    {recipeVideo?.title || `How to Make: ${recipe.title}`}
-                  </DialogTitle>
-                  {recipeVideo?.description && (
-                    <DialogDescription>
-                      {recipeVideo.description}
-                    </DialogDescription>
-                  )}
+                  <DialogTitle>{`How to Make: ${recipe.title}`}</DialogTitle>
                 </DialogHeader>
                 <div className="aspect-video mt-2">
-                  <iframe
-                    className="w-full h-full"
-                    src={`https://www.youtube.com/embed/${getVideoId()}`}
-                    title={`How to make ${recipe.title}`}
-                    frameBorder="0"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  ></iframe>
+                  {recipe.video_url && /\.(mp4|webm|ogg)(?:$|[?#])/i.test(recipe.video_url) && !videoPlaybackFailed ? (
+                    <video
+                      className="w-full h-full"
+                      src={recipe.video_url}
+                      controls
+                      playsInline
+                      onError={() => setVideoPlaybackFailed(true)}
+                    />
+                  ) : (
+                    <iframe
+                      className="w-full h-full"
+                      src={`https://www.youtube.com/embed/${getVideoId()}`}
+                      title={`How to make ${recipe.title}`}
+                      frameBorder="0"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
               </DialogContent>
             </Dialog>
@@ -426,7 +365,7 @@ const RecipeDetail = () => {
           </CardHeader>
           <CardContent>
             <div className="prose dark:prose-invert max-w-none">
-              <p className="text-gray-700 dark:text-gray-300 mb-6">{recipe.description}</p>
+              {recipe.description && <p className="text-gray-700 dark:text-gray-300 mb-6">{recipe.description}</p>}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <div>
@@ -434,11 +373,11 @@ const RecipeDetail = () => {
                   <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
                     <div className="flex justify-between mb-2">
                       <span className="text-gray-600 dark:text-gray-400">Cooking Time:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.cooking_time} minutes</span>
+                      <span className="font-medium text-gray-900 dark:text-white">{recipe.cooking_time ?? "Not set"}{recipe.cooking_time ? " minutes" : ""}</span>
                     </div>
                     <div className="flex justify-between mb-2">
                       <span className="text-gray-600 dark:text-gray-400">Category:</span>
-                      <span className="font-medium text-gray-900 dark:text-white capitalize">{recipe.category}</span>
+                      <span className="font-medium text-gray-900 dark:text-white capitalize">{recipe.category || "Uncategorized"}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Date Added:</span>
@@ -452,26 +391,7 @@ const RecipeDetail = () => {
                 <div>
                   <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Nutritional Info</h3>
                   <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                    <div className="flex justify-between mb-2">
-                      <span className="text-gray-600 dark:text-gray-400">Calories:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.calories} kcal</span>
-                    </div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-gray-600 dark:text-gray-400">Protein:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.protein}</span>
-                    </div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-gray-600 dark:text-gray-400">Carbs:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.carbs}</span>
-                    </div>
-                    <div className="flex justify-between mb-2">
-                      <span className="text-gray-600 dark:text-gray-400">Fat:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.fat}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600 dark:text-gray-400">Fiber:</span>
-                      <span className="font-medium text-gray-900 dark:text-white">{recipe.nutritional_info.fiber}</span>
-                    </div>
+                    <p className="text-gray-600 dark:text-gray-400">Nutritional information hasn’t been added to this recipe yet.</p>
                   </div>
                 </div>
               </div>
@@ -488,9 +408,11 @@ const RecipeDetail = () => {
               <div>
                 <h3 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Instructions</h3>
                 <div className="space-y-4 text-gray-700 dark:text-gray-300">
-                  {recipe.instructions.split("\n\n").map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
-                  ))}
+                  {recipe.instructions.trim()
+                    ? recipe.instructions.split(/\r?\n(?:\s*\r?\n)?/).map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))
+                    : <p>No cooking steps have been added yet.</p>}
                 </div>
               </div>
             </div>
