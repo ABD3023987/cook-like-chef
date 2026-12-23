@@ -8,13 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/database";
 import { toast } from "sonner";
 import { SaveButton } from "@/components/LikeAnimation";
+import { getRecipeImageUrl } from "@/lib/recipe-media";
 
 interface Recipe {
   id: string;
   title: string;
   description?: string;
   cooking_time?: number;
-  image_url?: string;
   category: string;
 }
 
@@ -34,38 +34,6 @@ export const RecipeCard = ({
   const navigate = useNavigate();
   const [showAnimation, setShowAnimation] = useState(false);
   const [isRecipeSaved, setIsRecipeSaved] = useState(isSaved);
-
-  const getRecipeImage = (recipe: Recipe): string => {
-    if (recipe.image_url && !recipe.image_url.includes("unsplash")) {
-      return recipe.image_url;
-    }
-    
-    const titleLower = recipe.title.toLowerCase();
-    
-    if (titleLower.includes("pasta") || titleLower.includes("spaghetti")) {
-      return "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=800";
-    } else if (titleLower.includes("pizza")) {
-      return "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800";
-    } else if (titleLower.includes("burger")) {
-      return "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=800";
-    } else if (titleLower.includes("salad")) {
-      return "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800";
-    } else if (titleLower.includes("soup")) {
-      return "https://images.unsplash.com/photo-1547592180-85f173990554?w=800";
-    } else if (titleLower.includes("cake")) {
-      return "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800";
-    }
-    
-    const fallbacks = {
-      vegetarian: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
-      non_vegetarian: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=800",
-      beverages: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800",
-      desserts: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800",
-      snacks: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=800"
-    };
-    
-    return fallbacks[recipe.category as keyof typeof fallbacks] || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800";
-  };
 
   const defaultSaveRecipe = async (recipeId: string) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -153,13 +121,13 @@ export const RecipeCard = ({
 
       <div className="relative">
         <img
-          src={recipe.image_url || getRecipeImage(recipe)}
+          src={getRecipeImageUrl(recipe.id)}
           alt={recipe.title}
           className="h-48 w-full object-cover transition-transform hover:scale-105 duration-500"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.onerror = null;
-            target.src = getRecipeImage(recipe);
+            target.src = "/placeholder.svg";
           }}
         />
         <Badge 
