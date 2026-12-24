@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import Profile from "./pages/Profile";
+import UploadRecipe from "./pages/UploadRecipe";
 
 // Initialize the query client
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ function App() {
             <Route path="/explore" element={<ExploreRecipes />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/upload" element={<UploadRecipe />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <Toaster />

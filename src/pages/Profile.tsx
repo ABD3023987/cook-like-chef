@@ -471,6 +471,9 @@ const Profile = () => {
                       <Button variant="outline" onClick={() => navigate("/")}>
                         Explore Recipes
                       </Button>
+                      <Button variant="outline" onClick={() => navigate("/upload")}>
+                        Upload Recipe
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
